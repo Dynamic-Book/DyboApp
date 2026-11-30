@@ -1,6 +1,6 @@
-'From Cuis7.9 [latest update: #8239] on 27 September 2026 at 6:46:58 pm'!
+'From Cuis7.9 [latest update: #8395] on 30 November 2026 at 10:44:33 pm'!
 'Description '!
-!provides: 'DyboTools-Geometry' '1.83.0'!
+!provides: 'DyboTools-Geometry' '1.83.1'!
 SystemOrganization addCategory: #'DyboTools-Geometry'!
 
 
@@ -36,7 +36,7 @@ MarkMorph class
 
 !classDefinition: #GeometryTool category: #'DyboTools-Geometry'!
 PlacedMorph subclass: #GeometryTool
-	instanceVariableNames: 'font extent lastTransformingPosition length ppcm'
+	instanceVariableNames: 'font extent lastTransformingPosition length ppcm writtenSurface'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'DyboTools-Geometry'!
@@ -105,7 +105,7 @@ CalibratorMorph class
 	instanceVariableNames: ''!
 
 
-!GeometryTool commentStamp: 'hlsf 28/Jun/2026, 1:43:40 pm (UTC)' prior: 0!
+!GeometryTool commentStamp: 'hlsf 28/Jun/2026, 1:43:40 pm (UTC)'!
 Abstract class for tools with straight linear metric graduation. 
 Those tools can be dragged, rotated and resized.
 A tool view is divided in two zones: 
@@ -120,7 +120,7 @@ Various kind of straight line can be drawn when a mouse stroke occures in its st
 - length: a number or point, length in ox and/or oy directions, expressed in cm. Its exact definition depends on the tool
 - lastTransformingPosition: used when rotating, moving or changing the extent!
 
-!Compass commentStamp: 'hlsf 21/Jun/2026, 8:49:28 am (UTC)' prior: 0!
+!Compass commentStamp: 'hlsf 21/Jun/2026, 8:49:28 am (UTC)'!
 The two legs of the compass are symnetric to each other along the oy axis.
 A leg has a rectangular shape.
 
@@ -130,7 +130,7 @@ A leg has a rectangular shape.
 - legVertices : vertices of the leg holding the pen
 !
 
-!Geodreieck commentStamp: 'hlsf 28/Jun/2026, 1:38:38 pm (UTC)' prior: 0!
+!Geodreieck commentStamp: 'hlsf 28/Jun/2026, 1:38:38 pm (UTC)'!
 "In some European countries a common form of set square combines a 90-45-45 triangle, a ruler and a protractor into a single tool made of stiff or slightly flexible transparent plastic. Being a mandatory tool used by pupils in middle school and higher in German-speaking and neighbouring countries, this specific design is named Geodreieck (short form of Geometrie-Dreieck)." Wikipedia (https://en.wikipedia.org/wiki/Set_square#Geodreieck)
 
 To optimize rendering time, part of the Morph is drawn by submorps and other within the drawOn: method.
@@ -148,16 +148,16 @@ according to the user gesture in one of the two sides
 
 !
 
-!Protractor commentStamp: 'hlsf 21/Jun/2026, 9:24:33 am (UTC)' prior: 0!
+!Protractor commentStamp: 'hlsf 21/Jun/2026, 9:24:33 am (UTC)'!
 An interactive Protractor. It can be rotated, scaled and its grads reversed
 extent :
 	- x is inner radius
 	- y is outer radius!
 
-!SetSquare commentStamp: '<historical>' prior: 0!
+!SetSquare commentStamp: '<historical>'!
 A set square with two sensible zones to draw straight lines!
 
-!CalibratorMorph commentStamp: '<historical>' prior: 0!
+!CalibratorMorph commentStamp: '<historical>'!
 A tool to calibrate manually screen and metric units.!
 
 !GradMorph methodsFor: 'accessing' stamp: 'hlsf 22/Jun/2026, 3:02:09 pm (UTC)'!
@@ -218,10 +218,24 @@ extent
 length: aNumberOrPoint
 	self subclassResponsibility ! !
 
+!GeometryTool methodsFor: 'accessing' stamp: 'Dr. Geo User 30/Nov/2026, 8:53:18 pm (UTC)'!
+page
+	" The page I belong to "
+	^ owner! !
+
 !GeometryTool methodsFor: 'accessing' stamp: 'hlsf 21/Jun/2026, 2:28:54 pm (UTC)'!
 paper
 	" The paper I may hand stroke into "
 	^ [owner paper] on: MessageNotUnderstood do: [owner]! !
+
+!GeometryTool methodsFor: 'accessing' stamp: 'Dr. Geo User 30/Nov/2026, 8:55:31 pm (UTC)'!
+paperAt: localPosition
+"	What is the surface (paper or annotator) we are stroking on ? "
+	^ writtenSurface ifNil: [ | positionInPage |
+		positionInPage := self externalize: localPosition.
+		writtenSurface := self page annotators 
+			detect:  [:aMorph | aMorph fullBoundsInOwner containsPoint: positionInPage]
+			ifNone: [self paper] ]! !
 
 !GeometryTool methodsFor: 'accessing' stamp: 'hlsf 1/Mar/2026, 1:07:51 pm (UTC)'!
 ppcm
@@ -259,6 +273,10 @@ constrainToDirection: localHandPosition
  by following the closest border of the tool. Return this constrained position "
 	self subclassResponsibility ! !
 
+!GeometryTool methodsFor: 'geometry' stamp: 'Dr. Geo User 30/Nov/2026, 9:21:18 pm (UTC)'!
+externalizeToWrittenSurface: toolPosition
+	^ writtenSurface internalize: (self externalize: toolPosition) ! !
+
 !GeometryTool methodsFor: 'geometry' stamp: 'hlsf 11/Sep/2025, 7:13:42 am (UTC)'!
 rotationCenter
 	^ `0@0`! !
@@ -277,51 +295,55 @@ tick
 "	Lenght of the graduation mark between each 10 mm or 10 degrees "
 	^ 20! !
 
-!GeometryTool methodsFor: 'event handling' stamp: 'hlsf 28/Jun/2026, 2:42:03 pm (UTC)'!
-endWriting: event localPosition: localPosition
-	self paper 
+!GeometryTool methodsFor: 'event handling' stamp: 'Dr. Geo User 30/Nov/2026, 9:21:37 pm (UTC)'!
+endWriting: event localPosition: toolPosition
+	writtenSurface 
 		mouseButton1Up: event  
-		localPosition: (self externalize: (self constrainToDirection: localPosition))! !
+		localPosition: (self externalizeToWrittenSurface: (self constrainToDirection: toolPosition)).
+	writtenSurface := nil! !
 
-!GeometryTool methodsFor: 'event handling' stamp: 'hlsf 28/Jun/2026, 2:43:23 pm (UTC)'!
-mouseButton1Down: event localPosition: localPosition
-	(self writingTool notNil and: [self inStrokeZone: localPosition])
+!GeometryTool methodsFor: 'event handling' stamp: 'Dr. Geo User 30/Nov/2026, 9:16:12 pm (UTC)'!
+mouseButton1Down: event localPosition: toolPosition
+	(self writingTool notNil and: [self inStrokeZone: toolPosition])
 		ifTrue: [" initiate stroke along the tool "
 			lastTransformingPosition := nil.
 " 			Let the paper to handle the hand stroke, constraint the hand position to be aligned with a tool border !! "
-			self startWriting: event localPosition: localPosition ]
+			self startWriting: event localPosition: toolPosition ]
 		ifFalse: ["Initate a drag of the tool " 
-			lastTransformingPosition := self externalize: localPosition ]! !
+			lastTransformingPosition := self externalize: toolPosition ]! !
 
-!GeometryTool methodsFor: 'event handling' stamp: 'hlsf 28/Jun/2026, 2:50:15 pm (UTC)'!
-mouseButton1Up: event localPosition: localPosition
+!GeometryTool methodsFor: 'event handling' stamp: 'Dr. Geo User 30/Nov/2026, 9:16:17 pm (UTC)'!
+mouseButton1Up: event localPosition: toolPosition
 	self isWriting 
-		ifTrue: [self endWriting: event localPosition: localPosition ]
+		ifTrue: [self endWriting: event localPosition: toolPosition ]
 		ifFalse: [
 			self alignToNearbyTool.
 			lastTransformingPosition := nil]
 		! !
 
-!GeometryTool methodsFor: 'event handling' stamp: 'hlsf 28/Jun/2026, 2:45:40 pm (UTC)'!
-mouseMove: event localPosition: localPosition 
+!GeometryTool methodsFor: 'event handling' stamp: 'Dr. Geo User 30/Nov/2026, 9:23:54 pm (UTC)'!
+mouseMove: event localPosition: toolPosition 
 	| externalposition |
 	event anyButtonPressed ifFalse: [ ^ self ].
 	self isWriting 
-		ifTrue: [self writing: event localPosition: localPosition]
+		ifTrue: [self writing: event localPosition: toolPosition]
 		ifFalse: [
-			externalposition := self externalize: localPosition.
+			externalposition := self externalize: toolPosition.
 			self morphPosition: self morphPosition  + externalposition - lastTransformingPosition.
 			lastTransformingPosition := externalposition ]! !
 
-!GeometryTool methodsFor: 'event handling' stamp: 'hlsf 28/Jun/2026, 2:41:02 pm (UTC)'!
-startWriting: event localPosition: localPosition
-	self paper 
+!GeometryTool methodsFor: 'event handling' stamp: 'Dr. Geo User 30/Nov/2026, 9:15:47 pm (UTC)'!
+startWriting: event localPosition: toolPosition
+	writtenSurface := nil.
+	(self paperAt: toolPosition) 
 		mouseButton1Down: event  
-		localPosition: (self externalize: (self constrainToDirection: localPosition))! !
+		localPosition: (self externalizeToWrittenSurface: (self constrainToDirection: toolPosition))! !
 
-!GeometryTool methodsFor: 'event handling' stamp: 'hlsf 28/Jun/2026, 2:45:17 pm (UTC)'!
-writing: event localPosition: localPosition
-	self paper mouseMove: event localPosition: (self externalize: (self constrainToDirection: localPosition))! !
+!GeometryTool methodsFor: 'event handling' stamp: 'Dr. Geo User 30/Nov/2026, 9:21:31 pm (UTC)'!
+writing: event localPosition: toolPosition
+	writtenSurface 
+		mouseMove: event 
+		localPosition: (self externalizeToWrittenSurface: (self constrainToDirection: toolPosition))! !
 
 !GeometryTool methodsFor: 'testing' stamp: 'hlsf 11/Sep/2025, 7:32:22 am (UTC)'!
 inStrokeZone: localPosition
@@ -442,7 +464,7 @@ insertButtons
 yAxisPointsUp
 	^ true ! !
 
-!Compass methodsFor: 'drawing' stamp: 'hlsf 27/Jun/2026, 2:01:12 pm (UTC)'!
+!Compass methodsFor: 'drawing' stamp: 'Dr. Geo User 30/Nov/2026, 9:39:06 pm (UTC)'!
 drawCompassPoint
 " The center of the sketched arc or circle must be visible "
 	| pen altPen event compassPoint |
@@ -454,13 +476,13 @@ drawCompassPoint
 	pen become: altPen.
 	event := self activeHand lastMouseEvent.
 	compassPoint := self legVertices fifth * (-1@1).
-	self paper 
-		mouseButton1Down: event  localPosition: (self externalize: compassPoint) - (5@0);
-		mouseMove: event localPosition: (self externalize: compassPoint) + (5@0);
-		mouseButton1Up: event localPosition: (self externalize: compassPoint) + (5@0);
-		mouseButton1Down: event  localPosition: (self externalize: compassPoint) - (0@5);
-		mouseMove: event localPosition: (self externalize: compassPoint) + (0@5);
-		mouseButton1Up: event localPosition: (self externalize: compassPoint) + (0@5).
+	writtenSurface 
+		mouseButton1Down: event  localPosition: (self externalizeToWrittenSurface: compassPoint) - (5@0);
+		mouseMove: event localPosition: (self externalizeToWrittenSurface: compassPoint) + (5@0);
+		mouseButton1Up: event localPosition: (self externalizeToWrittenSurface: compassPoint) + (5@0);
+		mouseButton1Down: event  localPosition: (self externalizeToWrittenSurface: compassPoint) - (0@5);
+		mouseMove: event localPosition: (self externalizeToWrittenSurface: compassPoint) + (0@5);
+		mouseButton1Up: event localPosition: (self externalizeToWrittenSurface: compassPoint) + (0@5).
 	pen become: altPen 
 	! !
 
@@ -598,15 +620,17 @@ rotateMeSave
 			self redrawNeeded ] 
 		ifFalse: [lastTransformingPosition := event eventPosition].! !
 
-!Compass methodsFor: 'event handling' stamp: 'hlsf 28/Jun/2026, 2:43:43 pm (UTC)'!
-mouseButton1Down: event localPosition: localPosition
+!Compass methodsFor: 'event handling' stamp: 'Dr. Geo User 30/Nov/2026, 9:40:17 pm (UTC)'!
+mouseButton1Down: event localPosition: toolPosition
 " See parent " 	
-	(self writingTool notNil and: [self inStrokeZone: localPosition])
+	(self writingTool notNil and: [self inStrokeZone: toolPosition])
 		ifTrue: [
+			(self paperAt: toolPosition).		
 			self drawCompassPoint.
 			lastHandPenPosition  := lastTransformingPosition := nil.
-			self startWriting: event localPosition: localPosition]
-		ifFalse: [	lastTransformingPosition := self externalize: localPosition ]! !
+			self startWriting: event localPosition: toolPosition.
+			]
+		ifFalse: [	lastTransformingPosition := self externalize: toolPosition ]! !
 
 !Compass methodsFor: 'event handling' stamp: 'hlsf 21/Sep/2025, 7:20:19 pm (UTC)'!
 mouseButton1Up: event localPosition: localPosition 

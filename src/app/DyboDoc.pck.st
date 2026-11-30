@@ -1,6 +1,6 @@
-'From Cuis7.9 [latest update: #8388] on 21 November 2026 at 11:43:54 am'!
+'From Cuis7.9 [latest update: #8395] on 30 November 2026 at 10:44:23 pm'!
 'Description '!
-!provides: 'DyboDoc' '1.323.0'!
+!provides: 'DyboDoc' '1.323.1'!
 !requires: 'SimplifiedDebugger' '1.0.0' '1.*.*'!
 !requires: 'DyboTools-Geometry' '1.26.0' '1.*.*'!
 !requires: 'DKM-Math-Geometry' '1.17.0' '1.*.*'!
@@ -3326,22 +3326,20 @@ unlockAnnoted
 !PageMorph methodsFor: 'drawing' stamp: 'hlsf 8/Dec/2024, 4:57:15 pm (UTC)'!
 drawOn: canvas! !
 
-!PageMorph methodsFor: 'dropping/grabbing' stamp: 'Dr. Geo User 3/Nov/2026, 10:00:38 am (UTC)'!
+!PageMorph methodsFor: 'dropping/grabbing' stamp: 'Dr. Geo User 30/Nov/2026, 8:14:43 pm (UTC)'!
 acceptDroppingAnnotator: annotator event: dropEvent
 	presenter pointerTool.
-	annotator scale: 2.
 	self addMorphFront: annotator.
 	annotator morphPosition:  (self internalizeFromWorld: dropEvent eventPosition) - annotator annotated fullBoundsInOwner center.
 	presenter unsaved
 ! !
 
-!PageMorph methodsFor: 'dropping/grabbing' stamp: 'Dr. Geo User 4/Nov/2026, 2:58:15 pm (UTC)'!
+!PageMorph methodsFor: 'dropping/grabbing' stamp: 'Dr. Geo User 30/Nov/2026, 8:18:24 pm (UTC)'!
 acceptDroppingFromFlap: flapItem event: dropEvent
 	| droppedMorph |
 	droppedMorph := (flapItem object is: #DKMScript) 
 		ifTrue:  [presenter pointerTool.
-			AnnotatorMorph newOn: presenter for: flapItem object copy ::
-				scale: 2]
+			AnnotatorMorph newOn: presenter for: flapItem object copy]
 		ifFalse: [flapItem object copy].
 	(droppedMorph is: #CurtainMorph) ifTrue: [
 		self guessCurtainEdge: droppedMorph at: (self internalizeFromWorld: dropEvent eventPosition)].
@@ -4705,16 +4703,17 @@ installPageContainer
 		installGeometryToolsFlap;
 		installAccessoriesFlap ! !
 
-!DocumentView methodsFor: 'initialization' stamp: 'hlsf 20/Oct/2026, 8:16:15 am (UTC)'!
+!DocumentView methodsFor: 'initialization' stamp: 'Dr. Geo User 29/Nov/2026, 7:34:47 pm (UTC)'!
 installScriptsFlap
 	| flap items |
-	items := Array 
-		with: (DKMScript for: TextModelMorph)
-		with: (DKMScript for: Timeline)
-		with: (DKMScript for: ConceptMap)
-		with: (DKMScript for: GasSimulation )
-		with: (DKMScript for: InteractiveGeometry)
-		with: (DKMScript for: Workspace).
+	items := Array withAll: {
+		DKMScript for: TextModelMorph .
+		DKMScript for: Timeline .
+		DKMScript for: ConceptMap .
+		DKMScript for: GasSimulation .
+		DKMScript for: InteractiveGeometry .
+		DKMScript for: Workspace .
+		DKMScript for: GeoMap } .
 	flap := Flap label: ' Knowledge Models ' translated scripts: items.
 	container addMorph: flap.
 	flap 
