@@ -1,6 +1,6 @@
-'From Cuis7.9 [latest update: #8290] on 2 November 2026 at 8:08:22 pm'!
+'From Cuis7.9 [latest update: #8395] on 5 December 2026 at 3:40:48 pm'!
 'Description '!
-!provides: 'Dybo' '1.309.0'!
+!provides: 'Dybo' '1.309.1'!
 !requires: 'Gettext' '1.32.0' '1.*.*'!
 !requires: 'OSProcess' '1.36.0' '1.*.*'!
 !requires: 'Goodies' '1.12.0' '1.*.*'!
@@ -362,32 +362,32 @@ DyboTestResource class
 	instanceVariableNames: ''!
 
 
-!DyUserData commentStamp: '<historical>' prior: 0!
+!DyUserData commentStamp: '<historical>'!
 I am a Singleton, the root of the user data, both administrative and pedagogical.
 - user: a teacher or student 
 - schools: collection of schools the student is enrolled in or the teacher teaches in
 - agenda of the user!
 
-!DyCourseHour commentStamp: 'hlsf 10/27/2024 19:27:22' prior: 0!
+!DyCourseHour commentStamp: 'hlsf 10/27/2024 19:27:22'!
 Describes one or more contiguous teaching periods.
 - room:  the physical location of the course (string)
 - dayOfWeek: 1 to 7, day of the week, 1 is Monday
 - timesSlots: a collection of time slot object!
 
-!DyCourseHourDate commentStamp: '<historical>' prior: 0!
+!DyCourseHourDate commentStamp: '<historical>'!
 I represent a course hour in a week described by a date and a time slot.!
 
-!Dybo commentStamp: '<historical>' prior: 0!
+!Dybo commentStamp: '<historical>'!
 A presenter for a Dynabook application.!
 
-!DyPlatform commentStamp: '<historical>' prior: 0!
+!DyPlatform commentStamp: '<historical>'!
 Access to preferences, path, information in deployment mode.
 Pattern: strategy!
 
-!DyDevelopment commentStamp: '<historical>' prior: 0!
+!DyDevelopment commentStamp: '<historical>'!
 Access to preferences, path, information in development mode.!
 
-!DyboSystem commentStamp: '<historical>' prior: 0!
+!DyboSystem commentStamp: '<historical>'!
 - platform : I map settings/preferences to the underneath hardware/os plateform
 - exportMode : a special mode, when true object may behave differently when data serialized. 
 It is used when exporting to PDF or exporting/importing document
@@ -395,29 +395,29 @@ It is used when exporting to PDF or exporting/importing document
 Pattern: strategy
 !
 
-!DyControlsManager commentStamp: '<historical>' prior: 0!
+!DyControlsManager commentStamp: '<historical>'!
 A manager for the Dynabook user interface : main dynabook view, document view,  toolbars, controls and other widgets!
 
-!DyEditorVisitor commentStamp: '<historical>' prior: 0!
+!DyEditorVisitor commentStamp: '<historical>'!
 I visit the model of user data to provide an editor!
 
-!DyViewerVisitor commentStamp: '<historical>' prior: 0!
+!DyViewerVisitor commentStamp: '<historical>'!
 I visit the model of user data to provide a viewer linked to an editor.!
 
-!DyClassCourse commentStamp: '<historical>' prior: 0!
+!DyClassCourse commentStamp: '<historical>'!
 DyClassCourse is the the model to set the pair Class group and Course. For example (1035, Mathematics). The user can input several identical class group, i.e. (1035, CS)!
 
-!DyNewUser commentStamp: '<historical>' prior: 0!
+!DyNewUser commentStamp: '<historical>'!
 I am a minimal model to install new user with minimal data!
 
-!DyDayInterval commentStamp: '<historical>' prior: 0!
+!DyDayInterval commentStamp: '<historical>'!
 I represent an interval of days!
 
-!DyObject commentStamp: '<historical>' prior: 0!
+!DyObject commentStamp: '<historical>'!
 Some business objects of the Dynabook model need to know about their owner. Such objects are my subclasses. 
 DyClassGroup, DyCourse, DyTopic are such objects!
 
-!DyAgenda commentStamp: '<historical>' prior: 0!
+!DyAgenda commentStamp: '<historical>'!
 The place to record teacher/student assignments or other events. It follows the user times slots as described in its related school instances:
 - start, a Date first day of school
 - end, a Date last day of school
@@ -425,11 +425,11 @@ The place to record teacher/student assignments or other events. It follows the 
 - tasks: a collection of DyTask instances
 My owner is a DyUserData instance!
 
-!DyClassGroup commentStamp: '<historical>' prior: 0!
+!DyClassGroup commentStamp: '<historical>'!
 It describes a class: its number, the list of its students, taught courses, etc.
 My owner is a school!
 
-!DyCourse commentStamp: '<historical>' prior: 0!
+!DyCourse commentStamp: '<historical>'!
 I describe a course of a teacher or a course attended by a student:
 - subject: the taught topic (Math, History,...)
 - color: distinctive color of the course
@@ -439,7 +439,7 @@ I describe a course of a teacher or a course attended by a student:
 
 My owner is a ClassGroup!
 
-!DyDocFile commentStamp: '<historical>' prior: 0!
+!DyDocFile commentStamp: '<historical>'!
 I represent a Document from the File perspective.
 - title: my optional title, if nil dirName
 - creationTime, modificationTime: DateAndTime instances set at the document creation time, set each time document is saved
@@ -450,35 +450,35 @@ I represent a Document from the File perspective.
 I am also used when a Document is exported for later importation. In that circumstance, the document attribute
 contains the DocumentPresenter!
 
-!DySchool commentStamp: '<historical>' prior: 0!
+!DySchool commentStamp: '<historical>'!
 Description of the user's educational institutions. Possibly several per user.
 My owner is a DyUserData instance, so keep it nil as we can access from the Data Singleton if needed
 !
 
-!DyTopic commentStamp: '<historical>' prior: 0!
+!DyTopic commentStamp: '<historical>'!
 Pedagogical document grouped in one topic.!
 
-!DyTask commentStamp: '<historical>' prior: 0!
+!DyTask commentStamp: '<historical>'!
 I represent an assignment for student with a course hour date and a document with written instructions.!
 
-!DyTimeSlot commentStamp: '<historical>' prior: 0!
+!DyTimeSlot commentStamp: '<historical>'!
 Describe the organization of the teaching periods in a school. There are generally 10 time slots per school.
 Example of a time slot: P2, 9:25am, 10:10am!
 
-!DyView commentStamp: '<historical>' prior: 0!
+!DyView commentStamp: '<historical>'!
 An abstract view for the Agenda and Binder. Share some behaviors and states.!
 
-!DyAgendaView commentStamp: '<historical>' prior: 0!
+!DyAgendaView commentStamp: '<historical>'!
 I present a view to let the user browse the tasks and to create new task.
 My model is a DyAgenda instance, to access the agenda and the class group!
 
-!DyBinderView commentStamp: '<historical>' prior: 0!
+!DyBinderView commentStamp: '<historical>'!
 I am a view to browse the past document, depending on the class groups, courses and topics.!
 
-!DyStartView commentStamp: '<historical>' prior: 0!
+!DyStartView commentStamp: '<historical>'!
 I am the start view from where the user can search for all his recent activities, in all class groups.!
 
-!DyboWindow commentStamp: '<historical>' prior: 0!
+!DyboWindow commentStamp: '<historical>'!
 I am the main view of the Dynabook app.!
 
 !DyUserData methodsFor: 'accessing' stamp: 'hlsf 9/Aug/2023, 12:36:55 pm (UTC)'!
@@ -1797,13 +1797,16 @@ pageModels
 pageRatios
 	^ `Array with: 16@9 with: 210@297 with: 297@210`! !
 
-!DyboSystem class methodsFor: 'accessing' stamp: 'dau 9/Sep/2026, 1:03:31 pm (UTC)'!
+!DyboSystem class methodsFor: 'accessing' stamp: 'Dr. Geo User 5/Dec/2026, 2:32:49 pm (UTC)'!
 pageSize
 " Its width fill the screen, according to its default ratio "
-	| paperRatio screenSize  |
-	screenSize := self runningWorld morphExtent.
+	| paperRatio longDimension factor |
+	longDimension := 4000.
 	paperRatio := Preferences at: #pageRatio.
-	^ (paperRatio * (1.5 * screenSize x / paperRatio x) asFloat) asIntegerPoint .! !
+	factor := paperRatio x > paperRatio y
+		ifTrue: [longDimension / paperRatio x]
+		ifFalse: [longDimension / paperRatio y].
+	^ (paperRatio * factor) asIntegerPoint .! !
 
 !DyboSystem class methodsFor: 'accessing' stamp: 'hlsf 15/Feb/2026, 1:13:37 pm (UTC)'!
 scriptLibrary
