@@ -1,6 +1,6 @@
-'From Cuis7.9 [latest update: #8395] on 5 December 2026 at 4:37:05 pm'!
+'From Cuis7.9 [latest update: #8395] on 5 December 2026 at 5:19:26 pm'!
 'Description '!
-!provides: 'DyboDoc' '1.323.2'!
+!provides: 'DyboDoc' '1.323.3'!
 !requires: 'SimplifiedDebugger' '1.0.0' '1.*.*'!
 !requires: 'DyboTools-Geometry' '1.26.0' '1.*.*'!
 !requires: 'DKM-Math-Geometry' '1.17.0' '1.*.*'!
@@ -1408,10 +1408,11 @@ exportPDF
 highlighterBlue
 	self highlighterColor: Color blue! !
 
-!Document methodsFor: 'actions ui' stamp: 'hlsf 14/Oct/2024, 7:39:25 pm (UTC)'!
+!Document methodsFor: 'actions ui' stamp: 'Dr. Geo User 5/Dec/2026, 4:15:39 pm (UTC)'!
 highlighterColor: aColor
-	self highlighterTool.
-	highlighter color: (aColor alpha: 0.3)! !
+	highlighter color: (aColor alpha: 0.3).
+	self highlighterTool
+	! !
 
 !Document methodsFor: 'actions ui' stamp: 'hlsf 14/Oct/2024, 7:39:46 pm (UTC)'!
 highlighterGreen
@@ -1503,10 +1504,11 @@ penBlack
 penBlue
 	self penColor: Color blue! !
 
-!Document methodsFor: 'actions ui' stamp: 'hlsf 14/Oct/2024, 7:38:13 pm (UTC)'!
+!Document methodsFor: 'actions ui' stamp: 'Dr. Geo User 5/Dec/2026, 4:15:23 pm (UTC)'!
 penColor: aColor
+	pen color: aColor.
 	self penTool.
-	pen color: aColor! !
+	! !
 
 !Document methodsFor: 'actions ui' stamp: 'hlsf 14/Oct/2024, 7:38:44 pm (UTC)'!
 penGreen
@@ -1647,20 +1649,20 @@ printOn: aStream
 		nextPutAll: (self docFile ifNotNil: [:f | f dirName] ifNil:['no-dir']);
 		nextPut: $)! !
 
-!Document methodsFor: 'tool' stamp: 'hlsf 12/Aug/2026, 4:54:38 pm (UTC)'!
+!Document methodsFor: 'tool' stamp: 'Dr. Geo User 5/Dec/2026, 3:59:10 pm (UTC)'!
 eraserTool
 	self tool: EraserTool.
-	view container cursor: #markerCursor! !
+	view container cursor: (Cursor markerCursorBig: Color transparent)! !
 
 !Document methodsFor: 'tool' stamp: 'hlsf 12/Aug/2026, 4:54:51 pm (UTC)'!
 groupTool
 	self tool: GroupTool.
 	view container cursor: nil! !
 
-!Document methodsFor: 'tool' stamp: 'hlsf 12/Aug/2026, 4:54:56 pm (UTC)'!
+!Document methodsFor: 'tool' stamp: 'Dr. Geo User 5/Dec/2026, 4:07:29 pm (UTC)'!
 highlighterTool
 	self tool:HighlighterTool.
-	view container cursor: #markerCursor! !
+	view container cursor: (Cursor markerCursorBig: highlighter color)! !
 
 !Document methodsFor: 'tool' stamp: 'hlsf 4/Jan/2025, 4:47:34 pm (UTC)'!
 isTool: aToolName
@@ -1673,15 +1675,15 @@ toolName takes value penRed,  hightlighterYellow, etc.  "
 	^ (toolName includesSubString: self selectedTool) 
 	and: [toolName includesSubString: (self strokeTool color alpha: 1) colorName capitalized ]! !
 
-!Document methodsFor: 'tool' stamp: 'hlsf 12/Aug/2026, 4:55:02 pm (UTC)'!
+!Document methodsFor: 'tool' stamp: 'Dr. Geo User 5/Dec/2026, 4:16:57 pm (UTC)'!
 penTool
 	self tool: PenTool.
-	view container cursor: #markerCursor! !
+	view container cursor: (Cursor penCursorBig: (pen ifNil: [Color black] ifNotNil: [pen color]) )! !
 
-!Document methodsFor: 'tool' stamp: 'hlsf 12/Aug/2026, 4:55:36 pm (UTC)'!
+!Document methodsFor: 'tool' stamp: 'Dr. Geo User 5/Dec/2026, 3:57:57 pm (UTC)'!
 pointerTool
 	self tool: PointerTool .
-	view container cursor: nil! !
+	view container cursor: Cursor markerCursor! !
 
 !Document methodsFor: 'tool' stamp: 'hlsf 26/Oct/2024, 1:56:47 pm (UTC)'!
 resetTool
@@ -1697,11 +1699,11 @@ shapeTool
 		add: 'Rectangle' translated target: self action: #shapeTool: argument: RectangularShape;
 		popUpInWorld! !
 
-!Document methodsFor: 'tool' stamp: 'hlsf 12/Aug/2026, 4:55:19 pm (UTC)'!
+!Document methodsFor: 'tool' stamp: 'Dr. Geo User 5/Dec/2026, 3:58:03 pm (UTC)'!
 shapeTool: shapeClass
 	self tool: ShapeTool.
 	tool shapeClass: shapeClass .
-	view container cursor: #markerCursor
+	view container cursor: Cursor markerCursor
 ! !
 
 !Document methodsFor: 'tool' stamp: 'hlsf 5/Sep/2024, 1:09:27 pm (UTC)'!
@@ -4536,9 +4538,9 @@ clipsSubmorphs
 defaultColor
 	^ Color lightGray muchLighter! !
 
-!PageContainer methodsFor: 'accessing' stamp: 'hlsf 12/Aug/2026, 4:52:23 pm (UTC)'!
-cursor: message
-	cursor := message! !
+!PageContainer methodsFor: 'accessing' stamp: 'Dr. Geo User 5/Dec/2026, 3:56:43 pm (UTC)'!
+cursor: aCursor
+	cursor := aCursor ! !
 
 !PageContainer methodsFor: 'accessing' stamp: 'hlsf 9/Feb/2025, 3:41:40 pm (UTC)'!
 flaps
@@ -4561,10 +4563,10 @@ morphCenter
 handlesMouseOver: evt
 	^ true! !
 
-!PageContainer methodsFor: 'events' stamp: 'hlsf 12/Aug/2026, 4:53:16 pm (UTC)'!
+!PageContainer methodsFor: 'events' stamp: 'Dr. Geo User 5/Dec/2026, 3:57:03 pm (UTC)'!
 mouseEnter: aMouseEnterEvent
 	cursor 
-		ifNotNil: [(Cursor perform: cursor) activateCursor]
+		ifNotNil: [cursor activateCursor]
 		 ifNil: [Cursor normalCursor activateCursor]! !
 
 !PageContainer methodsFor: 'events' stamp: 'dau 12/Aug/2026, 4:32:26 pm (UTC)'!
@@ -5727,20 +5729,38 @@ markerCursorBig
 	^ self markerCursorBig: Color red
 ! !
 
-!Cursor class methodsFor: '*DyboDoc' stamp: 'Dr. Geo User 5/Dec/2026, 3:36:41 pm (UTC)'!
+!Cursor class methodsFor: '*DyboDoc' stamp: 'Dr. Geo User 5/Dec/2026, 4:09:29 pm (UTC)'!
 markerCursorBig: aColor
 "	Answer a large marker, in the form of an alpha colored disk, surounded by 
-	a black circle and a center mark and the default top left pointing arrow cursor.
-	This is an anti aliased big version drawn with Vector Graphics"
+	a black circle and a center mark and the default top left pointing arrow cursor."
 
 	| form cursor |
 	form := Form extent: 32@32 depth: 32.
 	(VectorEngineWholePixel onForm: form subPixelAntiAliasing: false)
 		enableTargetTranslucency;
-		strokeWidth: 1.0 color: Color black fillColor: (Color yellow alpha: 0.4) do: [ :engine |
+		strokeWidth: 1.0 color: Color black fillColor: aColor  do: [ :engine |
 			engine circleCenter: 16@16 radius: 14];
 		strokeWidth: 1.0 color: Color black fillColor: Color black do: [ :engine |	
-			engine circleCenter: 16@16 radius: 1].
+			engine circleCenter: 16@16 radius: 2].
+	cursor := CursorWithAlpha extent: form extent depth: 32.
+	form displayOn: cursor.
+	cursor offset: -16@ -16.
+	cursor preMultiplyAlpha.
+	^cursor! !
+
+!Cursor class methodsFor: '*DyboDoc' stamp: 'Dr. Geo User 5/Dec/2026, 4:12:34 pm (UTC)'!
+penCursorBig: aColor
+"	Answer a large marker, in the form of an alpha colored disk, surounded by 
+	a black circle and a center mark and the default top left pointing arrow cursor."
+
+	| form cursor |
+	form := Form extent: 32@32 depth: 32.
+	(VectorEngineWholePixel onForm: form subPixelAntiAliasing: false)
+		enableTargetTranslucency;
+		strokeWidth: 2.0 color: aColor do: [ :engine |
+			engine circleCenter: 16@16 radius: 14];
+		strokeWidth: 1.0 color: aColor fillColor: Color black do: [ :engine |	
+			engine circleCenter: 16@16 radius: 2].
 	cursor := CursorWithAlpha extent: form extent depth: 32.
 	form displayOn: cursor.
 	cursor offset: -16@ -16.
