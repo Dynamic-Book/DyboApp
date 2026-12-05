@@ -1,6 +1,6 @@
-'From Cuis7.9 [latest update: #8395] on 5 December 2026 at 5:19:26 pm'!
+'From Cuis7.9 [latest update: #8428] on 6 December 2026 at 12:35:27 am'!
 'Description '!
-!provides: 'DyboDoc' '1.323.3'!
+!provides: 'DyboDoc' '1.323.4'!
 !requires: 'SimplifiedDebugger' '1.0.0' '1.*.*'!
 !requires: 'DyboTools-Geometry' '1.26.0' '1.*.*'!
 !requires: 'DKM-Math-Geometry' '1.17.0' '1.*.*'!
@@ -5724,45 +5724,35 @@ printOn: str
 		ifNotNil:  [str nextPutAll: pictureName]
 		ifNil: [super printOn: str]! !
 
-!Cursor class methodsFor: '*DyboDoc' stamp: 'Dr. Geo User 5/Dec/2026, 3:18:57 pm (UTC)'!
-markerCursorBig
-	^ self markerCursorBig: Color red
-! !
-
-!Cursor class methodsFor: '*DyboDoc' stamp: 'Dr. Geo User 5/Dec/2026, 4:09:29 pm (UTC)'!
+!Cursor class methodsFor: '*DyboDoc' stamp: 'Dr. Geo User 5/Dec/2026, 11:27:37 pm (UTC)'!
 markerCursorBig: aColor
 "	Answer a large marker, in the form of an alpha colored disk, surounded by 
-	a black circle and a center mark and the default top left pointing arrow cursor."
-
-	| form cursor |
-	form := Form extent: 32@32 depth: 32.
-	(VectorEngineWholePixel onForm: form subPixelAntiAliasing: false)
+	a black circle and a center mark"
+	| cursor |
+	cursor := CursorWithAlpha extent: 32@32 depth: 32.
+	(VectorEngineWholePixel onForm: cursor subPixelAntiAliasing: false)
 		enableTargetTranslucency;
 		strokeWidth: 1.0 color: Color black fillColor: aColor  do: [ :engine |
-			engine circleCenter: 16@16 radius: 14];
+			engine circleCenter: 16@16 radius: 12];
 		strokeWidth: 1.0 color: Color black fillColor: Color black do: [ :engine |	
-			engine circleCenter: 16@16 radius: 2].
-	cursor := CursorWithAlpha extent: form extent depth: 32.
-	form displayOn: cursor.
+			engine circleCenter: 16@16 radius: 1].
 	cursor offset: -16@ -16.
 	cursor preMultiplyAlpha.
 	^cursor! !
 
-!Cursor class methodsFor: '*DyboDoc' stamp: 'Dr. Geo User 5/Dec/2026, 4:12:34 pm (UTC)'!
+!Cursor class methodsFor: '*DyboDoc' stamp: 'Dr. Geo User 5/Dec/2026, 11:26:48 pm (UTC)'!
 penCursorBig: aColor
 "	Answer a large marker, in the form of an alpha colored disk, surounded by 
-	a black circle and a center mark and the default top left pointing arrow cursor."
+	a black circle and a center mark"
 
-	| form cursor |
-	form := Form extent: 32@32 depth: 32.
-	(VectorEngineWholePixel onForm: form subPixelAntiAliasing: false)
+	| cursor |
+	cursor := CursorWithAlpha extent: 32@32 depth: 32.
+	(VectorEngineWholePixel onForm: cursor subPixelAntiAliasing: false)
 		enableTargetTranslucency;
-		strokeWidth: 2.0 color: aColor do: [ :engine |
-			engine circleCenter: 16@16 radius: 14];
+		strokeWidth: 3.0 color: aColor do: [ :engine |
+			engine circleCenter: 16@16 radius: 12];
 		strokeWidth: 1.0 color: aColor fillColor: Color black do: [ :engine |	
-			engine circleCenter: 16@16 radius: 2].
-	cursor := CursorWithAlpha extent: form extent depth: 32.
-	form displayOn: cursor.
+			engine circleCenter: 16@16 radius: 1].
 	cursor offset: -16@ -16.
 	cursor preMultiplyAlpha.
 	^cursor! !
