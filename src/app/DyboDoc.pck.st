@@ -1,6 +1,6 @@
-'From Cuis7.9 [latest update: #8395] on 30 November 2026 at 10:44:23 pm'!
+'From Cuis7.9 [latest update: #8395] on 5 December 2026 at 4:37:05 pm'!
 'Description '!
-!provides: 'DyboDoc' '1.323.1'!
+!provides: 'DyboDoc' '1.323.2'!
 !requires: 'SimplifiedDebugger' '1.0.0' '1.*.*'!
 !requires: 'DyboTools-Geometry' '1.26.0' '1.*.*'!
 !requires: 'DKM-Math-Geometry' '1.17.0' '1.*.*'!
@@ -5721,6 +5721,31 @@ printOn: str
 	pictureName 
 		ifNotNil:  [str nextPutAll: pictureName]
 		ifNil: [super printOn: str]! !
+
+!Cursor class methodsFor: '*DyboDoc' stamp: 'Dr. Geo User 5/Dec/2026, 3:18:57 pm (UTC)'!
+markerCursorBig
+	^ self markerCursorBig: Color red
+! !
+
+!Cursor class methodsFor: '*DyboDoc' stamp: 'Dr. Geo User 5/Dec/2026, 3:36:41 pm (UTC)'!
+markerCursorBig: aColor
+"	Answer a large marker, in the form of an alpha colored disk, surounded by 
+	a black circle and a center mark and the default top left pointing arrow cursor.
+	This is an anti aliased big version drawn with Vector Graphics"
+
+	| form cursor |
+	form := Form extent: 32@32 depth: 32.
+	(VectorEngineWholePixel onForm: form subPixelAntiAliasing: false)
+		enableTargetTranslucency;
+		strokeWidth: 1.0 color: Color black fillColor: (Color yellow alpha: 0.4) do: [ :engine |
+			engine circleCenter: 16@16 radius: 14];
+		strokeWidth: 1.0 color: Color black fillColor: Color black do: [ :engine |	
+			engine circleCenter: 16@16 radius: 1].
+	cursor := CursorWithAlpha extent: form extent depth: 32.
+	form displayOn: cursor.
+	cursor offset: -16@ -16.
+	cursor preMultiplyAlpha.
+	^cursor! !
 
 !Collection methodsFor: '*DyboDoc-View' stamp: 'hlsf 31/Mar/2023, 8:22:27 pm (UTC)'!
 covariance: y
