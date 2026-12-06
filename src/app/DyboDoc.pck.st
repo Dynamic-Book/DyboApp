@@ -1,6 +1,6 @@
-'From Cuis7.9 [latest update: #8428] on 6 December 2026 at 12:03:42 pm'!
+'From Cuis7.9 [latest update: #8428] on 6 December 2026 at 12:52:40 pm'!
 'Description '!
-!provides: 'DyboDoc' '1.323.4'!
+!provides: 'DyboDoc' '1.323.5'!
 !requires: 'SimplifiedDebugger' '1.0.0' '1.*.*'!
 !requires: 'DyboTools-Geometry' '1.26.0' '1.*.*'!
 !requires: 'DKM-Math-Geometry' '1.17.0' '1.*.*'!
@@ -1526,9 +1526,11 @@ penWhite
 redoAction
 	self commandsManager redo ifTrue: [self unsaved]! !
 
-!Document methodsFor: 'actions ui' stamp: 'hlsf 27/Sep/2026, 9:59:19 am (UTC)'!
+!Document methodsFor: 'actions ui' stamp: 'Dr. Geo User 6/Dec/2026, 11:42:33 am (UTC)'!
 saveAndUpdate
-	self docFile saveAndUpdate ! !
+	self docFile saveAndUpdate.
+"	Save the user data too as my preview was updated"
+	DyboSystem saveUserData ! !
 
 !Document methodsFor: 'actions ui' stamp: 'hlsf 3/Aug/2026, 2:09:05 pm (UTC)'!
 switchToPageModel: pageModelSymbol
