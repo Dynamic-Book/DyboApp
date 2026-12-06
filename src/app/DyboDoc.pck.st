@@ -1,6 +1,6 @@
-'From Cuis7.9 [latest update: #8428] on 6 December 2026 at 12:52:40 pm'!
+'From Cuis7.9 [latest update: #8428] on 6 December 2026 at 1:05:50 pm'!
 'Description '!
-!provides: 'DyboDoc' '1.323.5'!
+!provides: 'DyboDoc' '1.323.6'!
 !requires: 'SimplifiedDebugger' '1.0.0' '1.*.*'!
 !requires: 'DyboTools-Geometry' '1.26.0' '1.*.*'!
 !requires: 'DKM-Math-Geometry' '1.17.0' '1.*.*'!
@@ -1682,10 +1682,10 @@ penTool
 	self tool: PenTool.
 	view container cursor: (Cursor penCursorBig: (pen ifNil: [Color black] ifNotNil: [pen color]) )! !
 
-!Document methodsFor: 'tool' stamp: 'Dr. Geo User 5/Dec/2026, 3:57:57 pm (UTC)'!
+!Document methodsFor: 'tool' stamp: 'Dr. Geo User 6/Dec/2026, 12:01:50 pm (UTC)'!
 pointerTool
 	self tool: PointerTool .
-	view container cursor: Cursor markerCursor! !
+	view container cursor: Cursor webLinkCursor! !
 
 !Document methodsFor: 'tool' stamp: 'hlsf 26/Oct/2024, 1:56:47 pm (UTC)'!
 resetTool
@@ -1701,11 +1701,11 @@ shapeTool
 		add: 'Rectangle' translated target: self action: #shapeTool: argument: RectangularShape;
 		popUpInWorld! !
 
-!Document methodsFor: 'tool' stamp: 'Dr. Geo User 5/Dec/2026, 3:58:03 pm (UTC)'!
+!Document methodsFor: 'tool' stamp: 'Dr. Geo User 6/Dec/2026, 12:03:30 pm (UTC)'!
 shapeTool: shapeClass
 	self tool: ShapeTool.
 	tool shapeClass: shapeClass .
-	view container cursor: Cursor markerCursor
+	view container cursor: (Cursor penCursorBig: pen color)
 ! !
 
 !Document methodsFor: 'tool' stamp: 'hlsf 5/Sep/2024, 1:09:27 pm (UTC)'!

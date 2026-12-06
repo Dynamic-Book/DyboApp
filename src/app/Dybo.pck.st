@@ -1,4 +1,4 @@
-'From Cuis7.9 [latest update: #8428] on 6 December 2026 at 12:03:35 pm'!
+'From Cuis7.9 [latest update: #8428] on 6 December 2026 at 1:05:56 pm'!
 'Description '!
 !provides: 'Dybo' '1.309.2'!
 !requires: 'Gettext' '1.32.0' '1.*.*'!
