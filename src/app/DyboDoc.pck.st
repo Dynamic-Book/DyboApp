@@ -1,4 +1,4 @@
-'From Cuis7.9 [latest update: #8428] on 6 December 2026 at 12:35:27 am'!
+'From Cuis7.9 [latest update: #8428] on 6 December 2026 at 12:03:42 pm'!
 'Description '!
 !provides: 'DyboDoc' '1.323.4'!
 !requires: 'SimplifiedDebugger' '1.0.0' '1.*.*'!
@@ -5723,6 +5723,11 @@ printOn: str
 	pictureName 
 		ifNotNil:  [str nextPutAll: pictureName]
 		ifNil: [super printOn: str]! !
+
+!Cursor class methodsFor: '*DyboDoc' stamp: 'Dr. Geo User 6/Dec/2026, 10:42:35 am (UTC)'!
+markerCursorBig
+	^ self markerCursorBig: (Color yellow alpha: 0.2)
+! !
 
 !Cursor class methodsFor: '*DyboDoc' stamp: 'Dr. Geo User 5/Dec/2026, 11:27:37 pm (UTC)'!
 markerCursorBig: aColor
