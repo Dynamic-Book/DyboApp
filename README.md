@@ -21,7 +21,7 @@ project](https://github.com/Dynamic-Book) to build a free ecosystem
 (software and hardware) for education.
 
 If you like this project, give us a Github star to increase its
-visibility
+visibility --Thanks--
 
 # Installation (GNU/Linux)
 For a quick test, [download a
