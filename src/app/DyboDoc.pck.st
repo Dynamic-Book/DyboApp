@@ -1,6 +1,7 @@
-'From Cuis7.9 [latest update: #8428] on 6 December 2026 at 1:05:50 pm'!
+'From Cuis7.9 [latest update: #8428] on 7 December 2026 at 9:33:20 pm'!
 'Description '!
-!provides: 'DyboDoc' '1.323.6'!
+!provides: 'DyboDoc' '1.323.7'!
+!requires: 'DKM-Geo-Map' '1.0.6' '1.*.*'!
 !requires: 'SimplifiedDebugger' '1.0.0' '1.*.*'!
 !requires: 'DyboTools-Geometry' '1.26.0' '1.*.*'!
 !requires: 'DKM-Math-Geometry' '1.17.0' '1.*.*'!

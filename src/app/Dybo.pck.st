@@ -1,6 +1,6 @@
-'From Cuis7.9 [latest update: #8428] on 6 December 2026 at 1:05:56 pm'!
+'From Cuis7.9 [latest update: #8428] on 7 December 2026 at 9:28:07 pm'!
 'Description '!
-!provides: 'Dybo' '1.309.2'!
+!provides: 'Dybo' '1.309.3'!
 !requires: 'Gettext' '1.32.0' '1.*.*'!
 !requires: 'OSProcess' '1.36.0' '1.*.*'!
 !requires: 'Goodies' '1.12.0' '1.*.*'!
@@ -1891,7 +1891,7 @@ updateFrom: sourceEntry to: destEntry
 	[process isComplete] whileFalse: [(Delay forMilliseconds: 500) wait]		
 	] ensure: [WaitSpinner stop]! !
 
-!DyboSystem class methodsFor: 'system-support' stamp: 'hlsf 18/Aug/2026, 8:09:20 pm (UTC)'!
+!DyboSystem class methodsFor: 'system-support' stamp: 'Dr. Geo User 7/Dec/2026, 8:27:55 pm (UTC)'!
 install
 	| world |
 	"Report by any mean installation and run time"
@@ -1902,7 +1902,6 @@ install
 	Smalltalk at: #LogStartupDebugAids put: true.
 	'Installing updates...' print.
 	ChangeSet installNewUpdates.
-	Smalltalk condenseChanges.
 	"Focus does not follow mouse, it is annoying when editing Smalltalk sketch"
 	Preferences at: #focusFollowsMouse put: false.
 	"Adjust font size"
