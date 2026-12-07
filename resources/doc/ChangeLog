@@ -1,7 +1,7 @@
 2026-12-XX  Hilaire Fernandes  <hilaire@gnu.org>
 
 	* Release 2.03
-	* NEW DKM for interactive geographic map
+	* New DKM for interactive geographic map
 	* #47 Add an 'Accessories' flap in the document view
 	* #48 Up to four curtain accessories to hide part of a document
 	* #49 Pan view widget to easily navigate in a page

@@ -13,12 +13,15 @@ customized or retrieved from existing libraries, empowering users with
 an agile, distraction-free environment for organizing and creating
 study materials.
 
+Check out our [short video
+demonstrations](https://mamot.fr/deck/@drgeo/tagged/DyboAppDemo).
+
 The DyboApp is part of the [Dybo
 project](https://github.com/Dynamic-Book) to build a free ecosystem
 (software and hardware) for education.
 
-Check out our [short video
-demonstrations](https://mamot.fr/deck/@drgeo/tagged/DyboAppDemo).
+If you like this project, give us a Github star to increase its
+visibility
 
 # Installation (GNU/Linux)
 For a quick test, [download a
