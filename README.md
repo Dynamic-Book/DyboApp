@@ -14,7 +14,7 @@ an agile, distraction-free environment for organizing and creating
 study materials.
 
 Check out our [short video
-demonstrations](https://mamot.fr/deck/@drgeo/tagged/DyboAppDemo).
+demonstrations](https://mamot.fr/tags/DyboAppDemo).
 
 The DyboApp is part of the [Dybo
 project](https://github.com/Dynamic-Book) to build a free ecosystem
