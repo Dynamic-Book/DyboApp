@@ -1,6 +1,6 @@
-'From Cuis7.9 [latest update: #8395] on 30 November 2026 at 10:44:33 pm'!
+'From Cuis7.9 [latest update: #8441] on 12 December 2026 at 12:20:54 pm'!
 'Description '!
-!provides: 'DyboTools-Geometry' '1.83.1'!
+!provides: 'DyboTools-Geometry' '1.84.0'!
 SystemOrganization addCategory: #'DyboTools-Geometry'!
 
 
@@ -36,7 +36,7 @@ MarkMorph class
 
 !classDefinition: #GeometryTool category: #'DyboTools-Geometry'!
 PlacedMorph subclass: #GeometryTool
-	instanceVariableNames: 'font extent lastTransformingPosition length ppcm writtenSurface'
+	instanceVariableNames: 'font extent lastTransformingPosition length ppcm'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'DyboTools-Geometry'!
@@ -214,6 +214,10 @@ detectNearby: toolSymbol
 extent
 	^ extent! !
 
+!GeometryTool methodsFor: 'accessing' stamp: 'hlsf 12/Dec/2026, 11:08:13 am (UTC)'!
+forgetWrittenSurface
+	^ self removeProperty: #writtenSurface! !
+
 !GeometryTool methodsFor: 'accessing' stamp: 'hlsf 11/Sep/2025, 9:05:02 am (UTC)'!
 length: aNumberOrPoint
 	self subclassResponsibility ! !
@@ -228,14 +232,15 @@ paper
 	" The paper I may hand stroke into "
 	^ [owner paper] on: MessageNotUnderstood do: [owner]! !
 
-!GeometryTool methodsFor: 'accessing' stamp: 'Dr. Geo User 30/Nov/2026, 8:55:31 pm (UTC)'!
+!GeometryTool methodsFor: 'accessing' stamp: 'hlsf 12/Dec/2026, 11:11:47 am (UTC)'!
 paperAt: localPosition
 "	What is the surface (paper or annotator) we are stroking on ? "
-	^ writtenSurface ifNil: [ | positionInPage |
+	^ self writtenSurface ifNil: [ | positionInPage |
 		positionInPage := self externalize: localPosition.
-		writtenSurface := self page annotators 
+		self writtenSurface: (self page annotators 
 			detect:  [:aMorph | aMorph fullBoundsInOwner containsPoint: positionInPage]
-			ifNone: [self paper] ]! !
+			ifNone: [self paper]).
+		self writtenSurface]! !
 
 !GeometryTool methodsFor: 'accessing' stamp: 'hlsf 1/Mar/2026, 1:07:51 pm (UTC)'!
 ppcm
@@ -247,6 +252,11 @@ ppcm: aNumber
 " pixels per cm "
 	ppcm := aNumber asFloat! !
 
+!GeometryTool methodsFor: 'accessing' stamp: 'hlsf 12/Dec/2026, 11:13:26 am (UTC)'!
+releaseCachedState
+"	If, for whatever reason, it is still there forget it before serializing me  "
+	self forgetWrittenSurface ! !
+
 !GeometryTool methodsFor: 'accessing' stamp: 'hlsf 28/Jun/2026, 11:07:09 am (UTC)'!
 transparentColor
 	^ self color alpha: 0.5! !
@@ -255,6 +265,14 @@ transparentColor
 writingTool
 
 	^ [self paper writingTool] on: MessageNotUnderstood do:[ nil]! !
+
+!GeometryTool methodsFor: 'accessing' stamp: 'hlsf 12/Dec/2026, 11:07:21 am (UTC)'!
+writtenSurface
+	^ self valueOfProperty: #writtenSurface! !
+
+!GeometryTool methodsFor: 'accessing' stamp: 'hlsf 12/Dec/2026, 11:11:52 am (UTC)'!
+writtenSurface: pageOrAnnotator
+	self setProperty: #writtenSurface toValue: pageOrAnnotator ! !
 
 !GeometryTool methodsFor: 'initialization' stamp: 'hlsf 8/Sep/2026, 8:18:59 am (UTC)'!
 initialize
@@ -273,9 +291,9 @@ constrainToDirection: localHandPosition
  by following the closest border of the tool. Return this constrained position "
 	self subclassResponsibility ! !
 
-!GeometryTool methodsFor: 'geometry' stamp: 'Dr. Geo User 30/Nov/2026, 9:21:18 pm (UTC)'!
+!GeometryTool methodsFor: 'geometry' stamp: 'hlsf 12/Dec/2026, 11:07:38 am (UTC)'!
 externalizeToWrittenSurface: toolPosition
-	^ writtenSurface internalize: (self externalize: toolPosition) ! !
+	^ self writtenSurface internalize: (self externalize: toolPosition) ! !
 
 !GeometryTool methodsFor: 'geometry' stamp: 'hlsf 11/Sep/2025, 7:13:42 am (UTC)'!
 rotationCenter
@@ -295,12 +313,12 @@ tick
 "	Lenght of the graduation mark between each 10 mm or 10 degrees "
 	^ 20! !
 
-!GeometryTool methodsFor: 'event handling' stamp: 'Dr. Geo User 30/Nov/2026, 9:21:37 pm (UTC)'!
+!GeometryTool methodsFor: 'event handling' stamp: 'hlsf 12/Dec/2026, 11:08:21 am (UTC)'!
 endWriting: event localPosition: toolPosition
-	writtenSurface 
+	self writtenSurface 
 		mouseButton1Up: event  
 		localPosition: (self externalizeToWrittenSurface: (self constrainToDirection: toolPosition)).
-	writtenSurface := nil! !
+	self forgetWrittenSurface ! !
 
 !GeometryTool methodsFor: 'event handling' stamp: 'Dr. Geo User 30/Nov/2026, 9:16:12 pm (UTC)'!
 mouseButton1Down: event localPosition: toolPosition
@@ -332,16 +350,16 @@ mouseMove: event localPosition: toolPosition
 			self morphPosition: self morphPosition  + externalposition - lastTransformingPosition.
 			lastTransformingPosition := externalposition ]! !
 
-!GeometryTool methodsFor: 'event handling' stamp: 'Dr. Geo User 30/Nov/2026, 9:15:47 pm (UTC)'!
+!GeometryTool methodsFor: 'event handling' stamp: 'hlsf 12/Dec/2026, 11:11:15 am (UTC)'!
 startWriting: event localPosition: toolPosition
-	writtenSurface := nil.
+	self forgetWrittenSurface .
 	(self paperAt: toolPosition) 
 		mouseButton1Down: event  
 		localPosition: (self externalizeToWrittenSurface: (self constrainToDirection: toolPosition))! !
 
-!GeometryTool methodsFor: 'event handling' stamp: 'Dr. Geo User 30/Nov/2026, 9:21:31 pm (UTC)'!
+!GeometryTool methodsFor: 'event handling' stamp: 'hlsf 12/Dec/2026, 11:07:45 am (UTC)'!
 writing: event localPosition: toolPosition
-	writtenSurface 
+	self writtenSurface 
 		mouseMove: event 
 		localPosition: (self externalizeToWrittenSurface: (self constrainToDirection: toolPosition))! !
 
@@ -464,7 +482,7 @@ insertButtons
 yAxisPointsUp
 	^ true ! !
 
-!Compass methodsFor: 'drawing' stamp: 'Dr. Geo User 30/Nov/2026, 9:39:06 pm (UTC)'!
+!Compass methodsFor: 'drawing' stamp: 'hlsf 12/Dec/2026, 11:07:28 am (UTC)'!
 drawCompassPoint
 " The center of the sketched arc or circle must be visible "
 	| pen altPen event compassPoint |
@@ -476,7 +494,7 @@ drawCompassPoint
 	pen become: altPen.
 	event := self activeHand lastMouseEvent.
 	compassPoint := self legVertices fifth * (-1@1).
-	writtenSurface 
+	self writtenSurface 
 		mouseButton1Down: event  localPosition: (self externalizeToWrittenSurface: compassPoint) - (5@0);
 		mouseMove: event localPosition: (self externalizeToWrittenSurface: compassPoint) + (5@0);
 		mouseButton1Up: event localPosition: (self externalizeToWrittenSurface: compassPoint) + (5@0);
