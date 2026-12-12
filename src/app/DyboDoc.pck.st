@@ -1,6 +1,6 @@
-'From Cuis7.9 [latest update: #8428] on 7 December 2026 at 9:33:20 pm'!
+'From Cuis7.9 [latest update: #8441] on 12 December 2026 at 12:00:40 pm'!
 'Description '!
-!provides: 'DyboDoc' '1.323.7'!
+!provides: 'DyboDoc' '1.324.0'!
 !requires: 'DKM-Geo-Map' '1.0.6' '1.*.*'!
 !requires: 'SimplifiedDebugger' '1.0.0' '1.*.*'!
 !requires: 'DyboTools-Geometry' '1.26.0' '1.*.*'!
@@ -5732,7 +5732,7 @@ markerCursorBig
 	^ self markerCursorBig: (Color yellow alpha: 0.2)
 ! !
 
-!Cursor class methodsFor: '*DyboDoc' stamp: 'Dr. Geo User 5/Dec/2026, 11:27:37 pm (UTC)'!
+!Cursor class methodsFor: '*DyboDoc' stamp: 'hlsf 12/Dec/2026, 10:59:53 am (UTC)'!
 markerCursorBig: aColor
 "	Answer a large marker, in the form of an alpha colored disk, surounded by 
 	a black circle and a center mark"
@@ -5745,10 +5745,9 @@ markerCursorBig: aColor
 		strokeWidth: 1.0 color: Color black fillColor: Color black do: [ :engine |	
 			engine circleCenter: 16@16 radius: 1].
 	cursor offset: -16@ -16.
-	cursor preMultiplyAlpha.
 	^cursor! !
 
-!Cursor class methodsFor: '*DyboDoc' stamp: 'Dr. Geo User 5/Dec/2026, 11:26:48 pm (UTC)'!
+!Cursor class methodsFor: '*DyboDoc' stamp: 'hlsf 12/Dec/2026, 10:59:48 am (UTC)'!
 penCursorBig: aColor
 "	Answer a large marker, in the form of an alpha colored disk, surounded by 
 	a black circle and a center mark"
@@ -5762,7 +5761,6 @@ penCursorBig: aColor
 		strokeWidth: 1.0 color: aColor fillColor: Color black do: [ :engine |	
 			engine circleCenter: 16@16 radius: 1].
 	cursor offset: -16@ -16.
-	cursor preMultiplyAlpha.
 	^cursor! !
 
 !Collection methodsFor: '*DyboDoc-View' stamp: 'hlsf 31/Mar/2023, 8:22:27 pm (UTC)'!
