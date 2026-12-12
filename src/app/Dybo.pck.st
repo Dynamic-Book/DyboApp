@@ -1,6 +1,6 @@
-'From Cuis7.9 [latest update: #8428] on 7 December 2026 at 9:28:07 pm'!
+'From Cuis7.9 [latest update: #8441] on 12 December 2026 at 6:46:16 pm'!
 'Description '!
-!provides: 'Dybo' '1.309.3'!
+!provides: 'Dybo' '1.310.0'!
 !requires: 'Gettext' '1.32.0' '1.*.*'!
 !requires: 'OSProcess' '1.36.0' '1.*.*'!
 !requires: 'Goodies' '1.12.0' '1.*.*'!
@@ -1410,10 +1410,10 @@ toolsMenu: builder
 		icon: #saveIcon;
 		help: 'Save this Dybo application as it is right now.' translated! !
 
-!Dybo class methodsFor: 'menu' stamp: 'Dr. Geo User 6/Dec/2026, 11:03:05 am (UTC)'!
+!Dybo class methodsFor: 'menu' stamp: 'hlsf 12/Dec/2026, 5:45:55 pm (UTC)'!
 version
 	^ 'Release ' translated, 
-		'2.03', 
+		'2.04', 
 		(String streamContents: [:str | 
 			str nextPut: Character lf; nextPut: Character lf.
 			str nextPutAll: self cuisVersion; nextPut: Character lf.

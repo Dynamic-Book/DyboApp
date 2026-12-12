@@ -1,3 +1,9 @@
+2026-12-12  Hilaire Fernandes  <hilaire@gnu.org>
+	* Release 2.04
+	* #55 Washed cursors
+	* #56 Backward compatibility problem with the GeometryTool
+	writtenSurface attribute. Use a Morph property.
+
 2026-12-07  Hilaire Fernandes  <hilaire@gnu.org>
 
 	* Release 2.03
