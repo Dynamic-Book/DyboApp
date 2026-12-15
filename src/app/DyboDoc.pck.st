@@ -1,6 +1,6 @@
-'From Cuis7.9 [latest update: #8441] on 15 December 2026 at 7:50:32 pm'!
+'From Cuis7.9 [latest update: #8441] on 15 December 2026 at 11:20:10 pm'!
 'Description '!
-!provides: 'DyboDoc' '1.324.1'!
+!provides: 'DyboDoc' '1.324.3'!
 !requires: 'DKM-Geo-Map' '1.0.6' '1.*.*'!
 !requires: 'SimplifiedDebugger' '1.0.0' '1.*.*'!
 !requires: 'DyboTools-Geometry' '1.26.0' '1.*.*'!
@@ -1520,7 +1520,7 @@ penWhite
 redoAction
 	self commandsManager redo ifTrue: [self unsaved]! !
 
-!Document methodsFor: 'actions ui' stamp: 'Dr. Geo User 6/Dec/2026, 11:42:33 am (UTC)'!
+!Document methodsFor: 'actions ui' stamp: 'hlsf 15/Dec/2026, 9:23:35 pm (UTC)'!
 saveAndUpdate
 	self docFile saveAndUpdate.
 "	Save the user data too as my preview was updated"
@@ -5777,7 +5777,7 @@ regression: y
 variance
 	^ self squared sum / self size - self mean squared! !
 
-!DateAndTime methodsFor: '*DyboDoc' stamp: 'hlsf 2/Oct/2025, 7:46:31 pm (UTC)'!
+!DateAndTime methodsFor: '*DyboDoc' stamp: 'hlsf 15/Dec/2026, 10:17:23 pm (UTC)'!
 filenamePrintOn: aStream
 	"
 	As filename that can be sorted, with an accuraccy  of 1 second
@@ -5801,7 +5801,8 @@ filenamePrintOn: aStream
 		nextPutAll: (self minute printString padded: #left to: 2 with: $0);
 		nextPut: $m;
 		nextPutAll: (self second printString padded: #left to: 2 with: $0);
-		nextPut: $s! !
+		nextPut: $s;
+		nextPutAll: (self nanoSecond printString first: 4)! !
 
 !HaloMorph methodsFor: '*DyboDoc' stamp: 'hlsf 27/May/2026, 8:34:30 pm (UTC)'!
 addEditAnnotatedHandle: aHaloSpec 

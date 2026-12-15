@@ -1,6 +1,6 @@
-'From Cuis7.9 [latest update: #8441] on 15 December 2026 at 7:50:25 pm'!
+'From Cuis7.9 [latest update: #8441] on 15 December 2026 at 11:20:16 pm'!
 'Description '!
-!provides: 'Dybo' '1.310.2'!
+!provides: 'Dybo' '1.310.5'!
 !requires: 'Gettext' '1.32.0' '1.*.*'!
 !requires: 'OSProcess' '1.36.0' '1.*.*'!
 !requires: 'Goodies' '1.12.0' '1.*.*'!
@@ -1009,7 +1009,7 @@ importDocument
 	self activeView updateView.
 	DyboSystem saveUserData! !
 
-!Dybo methodsFor: 'actions binder' stamp: 'hlsf 15/Dec/2026, 6:49:37 pm (UTC)'!
+!Dybo methodsFor: 'actions binder' stamp: 'hlsf 15/Dec/2026, 9:52:31 pm (UTC)'!
 importPDF
 	| newDoc answer |
 	currentTopic ifNil: [^ self].
@@ -1020,16 +1020,13 @@ importPDF
 	answer ifNil: [^ self].
 	newDoc := DyDocFile newPDFDocument: answer directory // answer name in: currentTopic.
 	self goDocument: newDoc document view.
-	" Remove the former first page and present the first page "
-	newDoc document view 
-		goFirstPage;
-		deletePage.
-	DyboSystem saveUserData.
 	self runningWorld doOneCycleNow.
 	newDoc document fitPageToWidth.
+	self runningWorld doOneCycleNow.
 	newDoc 
 		unsaved;
 		saveAndUpdate.
+	DyboSystem saveUserData.
 	^ newDoc! !
 
 !Dybo methodsFor: 'actions binder' stamp: 'hlsf 15/Dec/2026, 3:33:49 pm (UTC)'!
@@ -1061,11 +1058,11 @@ renameDocument: aPreviewMorph
 				controlsManager activeView updateView]
 			]! !
 
-!Dybo methodsFor: 'actions binder' stamp: 'hlsf 27/Sep/2026, 9:59:19 am (UTC)'!
-saveDocument: aDocument 
+!Dybo methodsFor: 'actions binder' stamp: 'hlsf 15/Dec/2026, 8:53:12 pm (UTC)'!
+saveDocument: aDocFile
  | binderView |
 	binderView := controlsManager activeView.
-	aDocument saveAndUpdate.
+	aDocFile saveAndUpdate.
 	binderView updateView! !
 
 !Dybo methodsFor: 'actions exchange' stamp: 'dau 13/Sep/2026, 9:09:02 am (UTC)'!
@@ -3430,7 +3427,7 @@ title
 title: anObject
 	title := anObject! !
 
-!DyDocFile methodsFor: 'initialization' stamp: 'hlsf 15/Dec/2026, 6:43:31 pm (UTC)'!
+!DyDocFile methodsFor: 'initialization' stamp: 'hlsf 15/Dec/2026, 9:52:25 pm (UTC)'!
 importPDF: fileEntry in: topic
 	| numberOfPages |
 	self initCreationTime.
@@ -3444,11 +3441,10 @@ importPDF: fileEntry in: topic
 	1 to: numberOfPages do: [:index | | newPage |
 		newPage := PageMorph newOn: document model: PageModelPdf new.
 		document view appendPage: newPage].
-	" Remove the former first page and present the first page "
-"	document saved: false.
-	document view 
+" Remove the former first page and present the first page "
+	self document view 
 		goFirstPage;
-		deletePage"! !
+		deletePage.! !
 
 !DyDocFile methodsFor: 'initialization' stamp: 'hlsf 27/Sep/2026, 9:51:53 am (UTC)'!
 initCreationTime
@@ -3472,23 +3468,31 @@ initializeMiniDoc
 	DocumentView presenter: document ::
 		installMiniView! !
 
-!DyDocFile methodsFor: 'persistence' stamp: 'hlsf 15/Dec/2026, 1:20:06 pm (UTC)'!
+!DyDocFile methodsFor: 'initialization' stamp: 'hlsf 15/Dec/2026, 10:05:58 pm (UTC)'!
+setDefaultPreview
+	| form  shrinkFactorX shrinkFactorY |
+	form := document view currentPage pageModel form.
+	shrinkFactorX := DocumentView previewExtent x / form width.
+	shrinkFactorY := DocumentView previewExtent y / form height.
+	form := form magnifyBy: (shrinkFactorX max: shrinkFactorY).
+	self preview: (form copy: (0@0 corner: DocumentView previewExtent))! !
+
+!DyDocFile methodsFor: 'persistence' stamp: 'hlsf 15/Dec/2026, 9:04:21 pm (UTC)'!
 save
-	'Saving doc.obj' print.
 	ReferenceStream 
 		dumpOnCompressedFile:  self path // 'doc.obj'
 		object: self document.
 	document saved! !
 
-!DyDocFile methodsFor: 'persistence' stamp: 'hlsf 15/Dec/2026, 3:56:21 pm (UTC)'!
+!DyDocFile methodsFor: 'persistence' stamp: 'hlsf 15/Dec/2026, 9:21:48 pm (UTC)'!
 saveAndUpdate
 	self isNote ifTrue: [
 		^ PopUpMenu inform: 'Quick notes can''t be saved, but can be exported to PDF. 
 To save your work, go to your binder and create a new document.' translated].
 	self save.
 	document currentPage redrawNeeded.
-"	Update the preview and the modification time. It's up to the sender to save userData and docFile "
-	self preview: document view preview.
+"	Update the preview and the modification time. It's up to the sender to save the docFile in userDate"
+	document view owner ifNotNil: [self preview: document view preview].
 	modificationTime := DateAndTime now! !
 
 !DyDocFile methodsFor: 'persistence' stamp: 'hlsf 27/Sep/2026, 9:26:13 am (UTC)'!
@@ -4490,15 +4494,20 @@ topics
 allowsFilesDrop
 	^ true! !
 
-!DyBinderView methodsFor: 'dropping/grabbing' stamp: 'hlsf 15/Dec/2026, 11:38:50 am (UTC)'!
+!DyBinderView methodsFor: 'dropping/grabbing' stamp: 'hlsf 15/Dec/2026, 10:06:17 pm (UTC)'!
 dropFiles: dropFilesEvent
+	| newDoc |
 	self topic ifNil: [^ self]. 
 "	We have a topic to import the pdf into "
 	dropFilesEvent fileNamesDo: [:fileName |
 		fileName asFileEntry extension asLowercase = 'pdf' ifTrue: [
-			
-			]
-		].! !
+			newDoc := DyDocFile newPDFDocument: fileName asFileEntry in: self topic.
+			newDoc 
+				setDefaultPreview;
+				unsaved;
+				saveAndUpdate ] ].
+	self updateView.
+	DyboSystem saveUserData.! !
 
 !DyBinderView methodsFor: 'initialization' stamp: 'hlsf 15/Apr/2026, 10:28:50 am (UTC)'!
 initialize
