@@ -1,6 +1,6 @@
-'From Cuis7.9 [latest update: #8441] on 12 December 2026 at 12:00:40 pm'!
+'From Cuis7.9 [latest update: #8441] on 15 December 2026 at 7:50:32 pm'!
 'Description '!
-!provides: 'DyboDoc' '1.324.0'!
+!provides: 'DyboDoc' '1.324.1'!
 !requires: 'DKM-Geo-Map' '1.0.6' '1.*.*'!
 !requires: 'SimplifiedDebugger' '1.0.0' '1.*.*'!
 !requires: 'DyboTools-Geometry' '1.26.0' '1.*.*'!
@@ -1225,6 +1225,10 @@ currentPage
 model
 	^ model! !
 
+!Document methodsFor: 'accessing' stamp: 'hlsf 15/Dec/2026, 4:15:10 pm (UTC)'!
+saved: boolean
+	isSaved := boolean ! !
+
 !Document methodsFor: 'accessing' stamp: 'hlsf 1/Sep/2024, 10:42:08 am (UTC)'!
 selectedTool
 	^ tool ifNotNil: [tool toolName] ifNil: [#none]! !
@@ -1443,17 +1447,6 @@ highlighterSize40
 !Document methodsFor: 'actions ui' stamp: 'hlsf 19/Oct/2024, 9:49:17 pm (UTC)'!
 highlighterYellow
 	self highlighterColor: Color yellow! !
-
-!Document methodsFor: 'actions ui' stamp: 'hlsf 26/Sep/2026, 8:50:38 pm (UTC)'!
-importPDF: aFileEntry
-	| numberOfPages |
-	numberOfPages := DyboSystem 
-		importPdf: aFileEntry
-		to: docFile path.
-	1 to: numberOfPages do: [:index | | newPage |
-		newPage := PageMorph newOn: self model: PageModelPdf new.
-		self view appendPage: newPage].
-	self view goFirstPage! !
 
 !Document methodsFor: 'actions ui' stamp: 'hlsf 13/Nov/2026, 8:53:43 pm (UTC)'!
 navigatePage
@@ -3461,7 +3454,7 @@ visibleArea
 clipsSubmorphs
 	^ true! !
 
-!PageMorph methodsFor: 'initialization' stamp: 'hlsf 23/Aug/2026, 5:24:43 pm (UTC)'!
+!PageMorph methodsFor: 'initialization' stamp: 'hlsf 15/Dec/2026, 6:40:57 pm (UTC)'!
 adjustExtent
 	self morphExtent: pageModel morphExtent.
 	paper morphExtent: pageModel morphExtent! !
@@ -4249,6 +4242,13 @@ lineWidth: cmNumber
 requiresVectorCanvas
 	^ true! !
 
+!PageModel methodsFor: 'as yet unclassified' stamp: 'hlsf 15/Dec/2026, 6:15:56 pm (UTC)'!
+storeDataOn: aDataStream
+	| backup |
+	backup := self backupThenNilAttributes.
+	super storeDataOn: aDataStream.
+	self restoreAttributes: backup! !
+
 !PageModel class methodsFor: 'new-morph participation' stamp: 'hlsf 9/Jan/2025, 6:34:58 pm (UTC)'!
 includeInNewMorphMenu
 	^ false! !
@@ -4420,10 +4420,6 @@ smooth: boolean
 smoothed: boolean
 	self setProperty: #isSmooth toValue: boolean ! !
 
-!PageModelPdf methodsFor: 'initialization' stamp: 'hlsf 23/Aug/2026, 11:38:24 am (UTC)'!
-defaultExtent
-	^ 50@50! !
-
 !PageModelPdf methodsFor: 'initialization' stamp: 'hlsf 17/Nov/2026, 9:55:57 am (UTC)'!
 initialize
 	super initialize.
@@ -4458,7 +4454,7 @@ drawOn: canvas
 is: aSymbol
 	^ aSymbol == #PageModelPdf or: [super is: aSymbol ]! !
 
-!PageModelPdf methodsFor: 'updating' stamp: 'hlsf 7/Sep/2026, 7:08:28 pm (UTC)'!
+!PageModelPdf methodsFor: 'updating' stamp: 'hlsf 15/Dec/2026, 1:16:42 pm (UTC)'!
 sampleAt: newDpi in: documentPath
 	| process number pdfForm |
 	number := self page number.
@@ -4474,12 +4470,16 @@ sampleAt: newDpi in: documentPath
 	extent :=pdfForm extent.
 	^ pdfForm ! !
 
-!PageModelPdf methodsFor: 'object serialization' stamp: 'Dr. Geo User 16/Nov/2026, 9:37:55 pm (UTC)'!
+!PageModelPdf methodsFor: 'object serialization' stamp: 'hlsf 15/Dec/2026, 6:21:12 pm (UTC)'!
 prepareToBeSaved
-	form := nil.
 	self removeProperty: #preScaledForm.
 	self removeProperty: #isSmooth.
 	self removeProperty: #canvasScale! !
+
+!PageModelPdf methodsFor: 'object serialization' stamp: 'hlsf 15/Dec/2026, 6:15:13 pm (UTC)'!
+unsavedAttributes 
+	^ #(form)
+! !
 
 !PageModelPdf methodsFor: 'geometry testing' stamp: 'hlsf 3/Jan/2025, 12:46:25 pm (UTC)'!
 knowsOwnLocalBounds
@@ -4607,9 +4607,10 @@ model
 presenter
 	^ presenter ! !
 
-!DocumentView methodsFor: 'accessing' stamp: 'hlsf 2/Sep/2024, 7:23:41 pm (UTC)'!
+!DocumentView methodsFor: 'accessing' stamp: 'hlsf 15/Dec/2026, 4:33:47 pm (UTC)'!
 presenter: aPresenter
-	presenter := aPresenter ! !
+	presenter := aPresenter .
+	presenter view: self! !
 
 !DocumentView methodsFor: 'accessing' stamp: 'hlsf 26/Sep/2026, 1:25:01 pm (UTC)'!
 preview
@@ -5152,11 +5153,6 @@ forgetModificationTime
 "	We cache its value to avoid multiple file access "
 	self shouldNotHappen.
 	^ self removeProperty: #modificationTime! !
-
-!DocumentView methodsFor: 'document file' stamp: 'hlsf 26/Sep/2026, 1:23:40 pm (UTC)'!
-isPreviewCache
-	self shouldNotHappen.
-	^ preview notNil! !
 
 !DocumentView methodsFor: 'document file' stamp: 'hlsf 26/Sep/2026, 1:23:44 pm (UTC)'!
 modificationTime

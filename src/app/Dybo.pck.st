@@ -1,6 +1,6 @@
-'From Cuis7.9 [latest update: #8441] on 15 December 2026 at 12:07:23 pm'!
+'From Cuis7.9 [latest update: #8441] on 15 December 2026 at 7:50:25 pm'!
 'Description '!
-!provides: 'Dybo' '1.310.1'!
+!provides: 'Dybo' '1.310.2'!
 !requires: 'Gettext' '1.32.0' '1.*.*'!
 !requires: 'OSProcess' '1.36.0' '1.*.*'!
 !requires: 'Goodies' '1.12.0' '1.*.*'!
@@ -660,20 +660,6 @@ unsavedTasks
 	^ DyUserData current tasks select: [:aTask | aTask document isSaved not].! !
 
 !DyUserData methodsFor: 'db - store' stamp: 'hlsf 27/Sep/2026, 9:59:19 am (UTC)'!
-addDocument: aDocFile to: topic
-	topic documents add: aDocFile .
-	aDocFile owner: topic.
-	"Save the empty document in case the user does not do it after editing"
-	aDocFile document unsaved .
-	aDocFile saveAndUpdate.
-	^ aDocFile ! !
-
-!DyUserData methodsFor: 'db - store' stamp: 'hlsf 27/Sep/2026, 9:55:03 am (UTC)'!
-importDocument: aDocFile in: topic
-	topic documents add: aDocFile .
-	^ aDocFile ! !
-
-!DyUserData methodsFor: 'db - store' stamp: 'hlsf 27/Sep/2026, 9:59:19 am (UTC)'!
 newTask: aTask
 	self tasks add: aTask.
 	aTask document owner: aTask.
@@ -1002,7 +988,7 @@ Do you want to overwrite it?' translated
 		object: docFile] ensure: [DyboSystem exporting: false]
 ! !
 
-!Dybo methodsFor: 'actions binder' stamp: 'hlsf 27/Sep/2026, 10:11:57 am (UTC)'!
+!Dybo methodsFor: 'actions binder' stamp: 'hlsf 15/Dec/2026, 3:35:24 pm (UTC)'!
 importDocument
 	| answer importedDocFile |
 	self isExchangePath ifFalse: [^ self].
@@ -1018,12 +1004,12 @@ importDocument
 	answer directory copyTo: importedDocFile path pathName.
 	importedDocFile save.
 " 	4. Import the document in the topic "
-	DyUserData current importDocument: importedDocFile in: currentTopic.
+	currentTopic add: importedDocFile.
 "	5. Save data "
 	self activeView updateView.
 	DyboSystem saveUserData! !
 
-!Dybo methodsFor: 'actions binder' stamp: 'hlsf 27/Sep/2026, 11:30:16 am (UTC)'!
+!Dybo methodsFor: 'actions binder' stamp: 'hlsf 15/Dec/2026, 6:49:37 pm (UTC)'!
 importPDF
 	| newDoc answer |
 	currentTopic ifNil: [^ self].
@@ -1032,27 +1018,28 @@ importPDF
 		withPattern:  '*.pdf'
 		excludePattern: '.*') startUpWithCaption: 'Import a PDF document.' translated.
 	answer ifNil: [^ self].
-	newDoc := self newDocument.
-	newDoc title: (answer name allButLast: 4) capitalized.
-	newDoc 	document importPDF: answer directory // answer name.
+	newDoc := DyDocFile newPDFDocument: answer directory // answer name in: currentTopic.
+	self goDocument: newDoc document view.
 	" Remove the former first page and present the first page "
 	newDoc document view 
 		goFirstPage;
 		deletePage.
-	newDoc 
-		unsaved;
-		saveAndUpdate.
 	DyboSystem saveUserData.
 	self runningWorld doOneCycleNow.
 	newDoc document fitPageToWidth.
+	newDoc 
+		unsaved;
+		saveAndUpdate.
 	^ newDoc! !
 
-!Dybo methodsFor: 'actions binder' stamp: 'hlsf 28/Sep/2026, 8:02:22 pm (UTC)'!
+!Dybo methodsFor: 'actions binder' stamp: 'hlsf 15/Dec/2026, 3:33:49 pm (UTC)'!
 newDocument
 	| newDoc |
 	currentTopic ifNil: [^ self].
 	newDoc := DyDocFile newDocument.
-	DyUserData current addDocument: newDoc to: currentTopic.
+	currentTopic add: newDoc.
+	newDoc document unsaved.
+	newDoc saveAndUpdate.
 	self goDocument: newDoc document view.
 	DyboSystem saveUserData.
 	^ newDoc ! !
@@ -3443,14 +3430,33 @@ title
 title: anObject
 	title := anObject! !
 
+!DyDocFile methodsFor: 'initialization' stamp: 'hlsf 15/Dec/2026, 6:43:31 pm (UTC)'!
+importPDF: fileEntry in: topic
+	| numberOfPages |
+	self initCreationTime.
+	modificationTime := creationTime.
+	topic add: self.
+	self title: (fileEntry name allButLast: 4) capitalized.
+	self preview: (Form  extent: DocumentView previewExtent depth: 32).
+	document := Document new docFile: self.
+	(DocumentView presenter: document) installView.
+	numberOfPages := DyboSystem importPdf: fileEntry to: self path.
+	1 to: numberOfPages do: [:index | | newPage |
+		newPage := PageMorph newOn: document model: PageModelPdf new.
+		document view appendPage: newPage].
+	" Remove the former first page and present the first page "
+"	document saved: false.
+	document view 
+		goFirstPage;
+		deletePage"! !
+
 !DyDocFile methodsFor: 'initialization' stamp: 'hlsf 27/Sep/2026, 9:51:53 am (UTC)'!
 initCreationTime
 
 	^ creationTime := DateAndTime now! !
 
-!DyDocFile methodsFor: 'initialization' stamp: 'hlsf 27/Sep/2026, 9:51:53 am (UTC)'!
+!DyDocFile methodsFor: 'initialization' stamp: 'hlsf 15/Dec/2026, 4:12:25 pm (UTC)'!
 initialize
-	super initialize .
 	self initCreationTime.
 	document := Document new ::
 		docFile: self.
@@ -3466,14 +3472,15 @@ initializeMiniDoc
 	DocumentView presenter: document ::
 		installMiniView! !
 
-!DyDocFile methodsFor: 'persistence' stamp: 'hlsf 27/Sep/2026, 10:04:24 am (UTC)'!
+!DyDocFile methodsFor: 'persistence' stamp: 'hlsf 15/Dec/2026, 1:20:06 pm (UTC)'!
 save
+	'Saving doc.obj' print.
 	ReferenceStream 
 		dumpOnCompressedFile:  self path // 'doc.obj'
 		object: self document.
 	document saved! !
 
-!DyDocFile methodsFor: 'persistence' stamp: 'hlsf 27/Sep/2026, 10:00:10 am (UTC)'!
+!DyDocFile methodsFor: 'persistence' stamp: 'hlsf 15/Dec/2026, 3:56:21 pm (UTC)'!
 saveAndUpdate
 	self isNote ifTrue: [
 		^ PopUpMenu inform: 'Quick notes can''t be saved, but can be exported to PDF. 
@@ -3481,7 +3488,7 @@ To save your work, go to your binder and create a new document.' translated].
 	self save.
 	document currentPage redrawNeeded.
 "	Update the preview and the modification time. It's up to the sender to save userData and docFile "
-	preview := document view preview.
+	self preview: document view preview.
 	modificationTime := DateAndTime now! !
 
 !DyDocFile methodsFor: 'persistence' stamp: 'hlsf 27/Sep/2026, 9:26:13 am (UTC)'!
@@ -3555,6 +3562,12 @@ newDocument
 newMiniDocument
 	^ self basicNew
 		initializeMiniDoc! !
+
+!DyDocFile class methodsFor: 'instance creation' stamp: 'hlsf 15/Dec/2026, 4:19:55 pm (UTC)'!
+newPDFDocument: fileEntry in: topic
+	^ self basicNew
+		importPDF: fileEntry in: topic;
+		yourself! !
 
 !DySchool methodsFor: 'initialization' stamp: 'hlsf 8/Oct/2023, 9:33:45 pm (UTC)'!
 initialize
@@ -3654,6 +3667,12 @@ label
 !DySchool class methodsFor: 'user inteface' stamp: 'hlsf 15/Jul/2023, 9:38:22 am (UTC)'!
 pluralLabel
 	^ 'Schools' translated! !
+
+!DyTopic methodsFor: 'accessing' stamp: 'hlsf 15/Dec/2026, 3:30:48 pm (UTC)'!
+add: docFile
+	documents add: docFile.
+	docFile owner: self.
+	^ docFile! !
 
 !DyTopic methodsFor: 'accessing' stamp: 'hlsf 20/Aug/2023, 2:53:31 pm (UTC)'!
 color
@@ -4343,50 +4362,6 @@ changedNewTask
 	self changed: #courseIndex:.
 	self changed: #courseHourIndex:! !
 
-!DyBinderView methodsFor: 'accessing' stamp: 'hlsf 26/May/2024, 3:17:48 pm (UTC)'!
-classGroupIndex: anIndex
-	super classGroupIndex: anIndex.
-	self topicIndex: 0.
-	self changed: #topics.
-	self topicIndex:​ (self topics ifEmpty: [0] ifNotEmpty: [1])! !
-
-!DyBinderView methodsFor: 'accessing' stamp: 'hlsf 26/May/2024, 3:17:24 pm (UTC)'!
-courseIndex: anIndex
-	super courseIndex: anIndex.
-	self topicIndex: 0.
-	self changed: #topics.
-	self topicIndex:​ (self topics ifEmpty: [0] ifNotEmpty: [1]).! !
-
-!DyBinderView methodsFor: 'accessing' stamp: 'hlsf 1/Dec/2024, 9:23:19 am (UTC)'!
-topic
-" The selected topic, if any "
-	^ self topics at: topicIndex ifAbsent: [nil]! !
-
-!DyBinderView methodsFor: 'accessing' stamp: 'hlsf 31/Dec/2024, 8:59:00 am (UTC)'!
-topic: aTopic
-" Set the selected topic once the classGroup and course are set accordingly "
-	self classGroup: aTopic course classGroup.
-	self course: aTopic course.
-	self topicIndex: (self topics indexOf: aTopic ifAbsent: [0])! !
-
-!DyBinderView methodsFor: 'accessing' stamp: 'hlsf 4/Oct/2023, 8:39:04 pm (UTC)'!
-topicIndex
-	^ topicIndex! !
-
-!DyBinderView methodsFor: 'accessing' stamp: 'hlsf 7/May/2026, 8:49:21 am (UTC)'!
-topicIndex: anIndex
-	topicIndex := anIndex.
-	self changed: #topicIndex:.
-	self updateView.
-	presenter currentTopic: self topic! !
-
-!DyBinderView methodsFor: 'accessing' stamp: 'hlsf 30/Aug/2026, 10:28:02 am (UTC)'!
-topics
-"The topics of a given course"
-	^ self course 
-		ifNotNil: [:aCourse | aCourse topics sort: [:topicA :topicB | topicA title < topicB title]]
-		ifNil: [`Array new`]! !
-
 !DyBinderView methodsFor: 'GUI building' stamp: 'hlsf 15/Apr/2026, 11:02:15 am (UTC)'!
 documentSelectorPanel
 " A view to select documents according to classGroups, courses, topics and sorting option "
@@ -4432,7 +4407,7 @@ previewFor: aDocFile
 	morph when: #doubleClick send: #renameDocument: to: presenter.
 	^ morph ! !
 
-!DyBinderView methodsFor: 'GUI building' stamp: 'hlsf 15/Sep/2026, 1:29:00 pm (UTC)'!
+!DyBinderView methodsFor: 'GUI building' stamp: 'hlsf 15/Dec/2026, 3:33:49 pm (UTC)'!
 previewsPanel
 " A view to present previews of the selected documents from the documentSelectorPanel "
 	| quickButtons |
@@ -4466,6 +4441,64 @@ topicListMorph
 		indexGetter: #topicIndex
 		indexSetter: #topicIndex: ::
 		autoDeselect: false.! !
+
+!DyBinderView methodsFor: 'accessing' stamp: 'hlsf 26/May/2024, 3:17:48 pm (UTC)'!
+classGroupIndex: anIndex
+	super classGroupIndex: anIndex.
+	self topicIndex: 0.
+	self changed: #topics.
+	self topicIndex:​ (self topics ifEmpty: [0] ifNotEmpty: [1])! !
+
+!DyBinderView methodsFor: 'accessing' stamp: 'hlsf 26/May/2024, 3:17:24 pm (UTC)'!
+courseIndex: anIndex
+	super courseIndex: anIndex.
+	self topicIndex: 0.
+	self changed: #topics.
+	self topicIndex:​ (self topics ifEmpty: [0] ifNotEmpty: [1]).! !
+
+!DyBinderView methodsFor: 'accessing' stamp: 'hlsf 1/Dec/2024, 9:23:19 am (UTC)'!
+topic
+" The selected topic, if any "
+	^ self topics at: topicIndex ifAbsent: [nil]! !
+
+!DyBinderView methodsFor: 'accessing' stamp: 'hlsf 31/Dec/2024, 8:59:00 am (UTC)'!
+topic: aTopic
+" Set the selected topic once the classGroup and course are set accordingly "
+	self classGroup: aTopic course classGroup.
+	self course: aTopic course.
+	self topicIndex: (self topics indexOf: aTopic ifAbsent: [0])! !
+
+!DyBinderView methodsFor: 'accessing' stamp: 'hlsf 4/Oct/2023, 8:39:04 pm (UTC)'!
+topicIndex
+	^ topicIndex! !
+
+!DyBinderView methodsFor: 'accessing' stamp: 'hlsf 7/May/2026, 8:49:21 am (UTC)'!
+topicIndex: anIndex
+	topicIndex := anIndex.
+	self changed: #topicIndex:.
+	self updateView.
+	presenter currentTopic: self topic! !
+
+!DyBinderView methodsFor: 'accessing' stamp: 'hlsf 30/Aug/2026, 10:28:02 am (UTC)'!
+topics
+"The topics of a given course"
+	^ self course 
+		ifNotNil: [:aCourse | aCourse topics sort: [:topicA :topicB | topicA title < topicB title]]
+		ifNil: [`Array new`]! !
+
+!DyBinderView methodsFor: 'dropping/grabbing' stamp: 'hlsf 15/Dec/2026, 11:21:56 am (UTC)'!
+allowsFilesDrop
+	^ true! !
+
+!DyBinderView methodsFor: 'dropping/grabbing' stamp: 'hlsf 15/Dec/2026, 11:38:50 am (UTC)'!
+dropFiles: dropFilesEvent
+	self topic ifNil: [^ self]. 
+"	We have a topic to import the pdf into "
+	dropFilesEvent fileNamesDo: [:fileName |
+		fileName asFileEntry extension asLowercase = 'pdf' ifTrue: [
+			
+			]
+		].! !
 
 !DyBinderView methodsFor: 'initialization' stamp: 'hlsf 15/Apr/2026, 10:28:50 am (UTC)'!
 initialize
