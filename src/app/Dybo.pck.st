@@ -1,6 +1,6 @@
-'From Cuis7.9 [latest update: #8441] on 12 December 2026 at 6:46:16 pm'!
+'From Cuis7.9 [latest update: #8441] on 15 December 2026 at 12:07:23 pm'!
 'Description '!
-!provides: 'Dybo' '1.310.0'!
+!provides: 'Dybo' '1.310.1'!
 !requires: 'Gettext' '1.32.0' '1.*.*'!
 !requires: 'OSProcess' '1.36.0' '1.*.*'!
 !requires: 'Goodies' '1.12.0' '1.*.*'!
@@ -1891,7 +1891,7 @@ updateFrom: sourceEntry to: destEntry
 	[process isComplete] whileFalse: [(Delay forMilliseconds: 500) wait]		
 	] ensure: [WaitSpinner stop]! !
 
-!DyboSystem class methodsFor: 'system-support' stamp: 'Dr. Geo User 7/Dec/2026, 8:27:55 pm (UTC)'!
+!DyboSystem class methodsFor: 'system-support' stamp: 'hlsf 15/Dec/2026, 11:01:36 am (UTC)'!
 install
 	| world |
 	"Report by any mean installation and run time"
@@ -1905,11 +1905,12 @@ install
 	"Focus does not follow mouse, it is annoying when editing Smalltalk sketch"
 	Preferences at: #focusFollowsMouse put: false.
 	"Adjust font size"
-	Preferences at: #defaultFontSize put: 11.
-	Preferences at: #warnAndOfferLastUserChanges put: false.
-	Preferences at: #autoNumberUserChanges put: false.
-	Preferences at:  #debugPreDebugger put: true.
-	Preferences at: #askConfirmationOnQuit put: false.
+	Preferences at: #defaultFontSize put: 11;
+		at: #warnAndOfferLastUserChanges put: false;
+		at: #autoNumberUserChanges put: false;
+		at:  #debugPreDebugger put: true;
+		at: #askConfirmationOnQuit put: false;
+		at: #debugPreDebugger put: true.
 	"Set Locale and text domains"
 "	Preferences at: #useLocale put: true."
 	'Default preferences set' print.
