@@ -1,6 +1,6 @@
-'From Cuis7.9 [latest update: #8441] on 14 December 2026 at 9:47:08 pm'!
+'From Cuis7.9 [latest update: #8441] on 15 December 2026 at 12:14:09 pm'!
 'Description '!
-!provides: 'DyboTools-Geometry' '1.84.1'!
+!provides: 'DyboTools-Geometry' '1.84.2'!
 SystemOrganization addCategory: #'DyboTools-Geometry'!
 
 
@@ -274,10 +274,10 @@ writtenSurface
 writtenSurface: pageOrAnnotator
 	self setProperty: #writtenSurface toValue: pageOrAnnotator ! !
 
-!GeometryTool methodsFor: 'initialization' stamp: 'hlsf 8/Sep/2026, 8:18:59 am (UTC)'!
+!GeometryTool methodsFor: 'initialization' stamp: 'hlsf 15/Dec/2026, 11:09:00 am (UTC)'!
 initialize
 	super initialize.
-	font := FontFamily familyName: FontFamily defaultFamilyName pointSize: 14.
+	font := FontFamily familyName: FontFamily defaultFamilyName pointSize: 20.
 	ppcm := DyboSystem ppcm! !
 
 !GeometryTool methodsFor: 'initialization' stamp: 'hlsf 11/Sep/2025, 7:11:59 am (UTC)'!
@@ -1186,9 +1186,10 @@ constrainToDirection: localHandPosition
 		rho: localHandPosition rho 
 		theta: (localHandPosition theta < Float pi  ifTrue: [Float pi + strokeAngle] ifFalse: [strokeAngle ])! !
 
-!Protractor methodsFor: 'initialization' stamp: 'hlsf 8/Sep/2026, 8:44:19 am (UTC)'!
+!Protractor methodsFor: 'initialization' stamp: 'hlsf 15/Dec/2026, 11:10:22 am (UTC)'!
 initialize
 	super initialize .
+	font := FontFamily familyName: FontFamily defaultFamilyName pointSize: 15.
 	extent := 320 - self strokeZoneHeight @320.
 	zeroAtRight := true.
 	self updateGraduations.
