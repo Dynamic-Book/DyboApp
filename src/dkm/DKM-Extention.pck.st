@@ -1,4 +1,4 @@
-'From Cuis7.9 [latest update: #8428] on 9 December 2026 at 9:50:16 pm'!
+'From Cuis7.11 [latest update: #8442] on 16 December 2026 at 4:04:25 pm'!
 'Description '!
 !provides: 'DKM-Extention' '1.5.1'!
 SystemOrganization addCategory: #'DKM-Extention'!
@@ -106,7 +106,7 @@ codeSample
 description
 	^ 'An editor to do all sorts of computations.' translated! !
 
-!Workspace class methodsFor: '*DKM-Extention' stamp: 'hlsf 12/Oct/2025, 2:31:08 pm (UTC)'!
+!Workspace class methodsFor: '*DKM-Extention' stamp: 'CAP 16/Dec/2026, 7:03:37 pm (UTC)'!
 open: content
 	| window |
 	window := self new
@@ -114,7 +114,7 @@ open: content
 		openLabel: 'Workspace'.
 	window delete.
 	^ window layoutMorph 
-		morphExtent: 550@200;
+		morphExtent: Theme current dyboWorkspaceExtent;
 		yourself! !
 
 !Workspace class methodsFor: '*DKM-Extention' stamp: 'hlsf 12/Oct/2025, 12:36:14 pm (UTC)'!
