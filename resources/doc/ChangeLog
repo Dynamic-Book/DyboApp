@@ -1,3 +1,8 @@
+2027-MM-DD  Hilaire Fernandes  <hilaire@gnu.org>
+	* Release 2.05
+	* GeoMap can make DyboApp to hang in some situation
+	(https://github.com/istoa-eu/app/issues/8)
+
 2026-12-12  Hilaire Fernandes  <hilaire@gnu.org>
 	* Release 2.04
 	* #55 Washed cursors
