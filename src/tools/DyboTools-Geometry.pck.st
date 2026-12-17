@@ -1,6 +1,6 @@
-'From Cuis7.11 [latest update: #8442] on 16 December 2026 at 4:04:23 pm'!
+'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 10:02:18 pm'!
 'Description '!
-!provides: 'DyboTools-Geometry' '1.84.2'!
+!provides: 'DyboTools-Geometry' '1.84.3'!
 SystemOrganization addCategory: #'DyboTools-Geometry'!
 
 
@@ -1647,7 +1647,7 @@ initialize
 	self	addMorph: ruler position: 18@80.
 	self insertButtons! !
 
-!CalibratorMorph methodsFor: 'initialization' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
+!CalibratorMorph methodsFor: 'initialization' stamp: 'hlsf 17/Dec/2026, 8:53:29 pm (UTC)'!
 insertButtons
 	| btn buttonExtent |
 	buttonExtent := Theme current listAddIcon extent * 1.5. 
@@ -1661,7 +1661,7 @@ insertButtons
 		actWhen: #buttonStillDown;
 		icon: Theme current listRemoveIcon ;
 		morphExtent: buttonExtent.
-	self addMorph: btn position: Theme current dyboCalibratorIncreaseButtonPosition + ((Theme current dyboCalibratorButtonGap + buttonExtent x) @ 0)
+	self addMorph: btn position: Theme current dyboCalibratorIncreaseButtonPosition + ((Theme current dyboGapTiny + buttonExtent x) @ 0)
 ! !
 
 !CalibratorMorph methodsFor: 'drawing' stamp: 'hlsf 28/Apr/2026, 9:11:20 am (UTC)'!

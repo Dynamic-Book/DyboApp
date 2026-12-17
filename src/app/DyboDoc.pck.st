@@ -1,6 +1,6 @@
-'From Cuis7.11 [latest update: #8442] on 16 December 2026 at 4:04:20 pm'!
+'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 10:01:29 pm'!
 'Description '!
-!provides: 'DyboDoc' '1.324.3'!
+!provides: 'DyboDoc' '1.324.4'!
 !requires: 'DKM-Geo-Map' '1.0.6' '1.*.*'!
 !requires: 'SimplifiedDebugger' '1.0.0' '1.*.*'!
 !requires: 'DyboTools-Geometry' '1.26.0' '1.*.*'!
@@ -2716,20 +2716,20 @@ categories
 	^ self scripts groupBy: [:aScript | aScript at: #category]
 	! !
 
-!DKMScriptLibrary methodsFor: 'accessing' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
+!DKMScriptLibrary methodsFor: 'accessing' stamp: 'hlsf 17/Dec/2026, 8:53:43 pm (UTC)'!
 descriptionOf: metadata
 	^ Text streamContents: [:str |
 		str nextPutAll: (metadata at: #title ifAbsent: ['no description' translated]) capitalized bold; lf.
 		metadata at: #description ifPresent: [:description | str nextPutAll: description capitalized; lf].
 		metadata at: #tags ifPresent: [:tags |
-			tags do: [:tag | str nextPutAll: ((tag asLowercase pointSize: Theme current dyboScriptTagPointSize) 
+			tags do: [:tag | str nextPutAll: ((tag asLowercase pointSize: Theme current dyboPointSizeSmall) 
 					addAttribute: (TextBackgroundColor color: Color yellow darker))] 
 				separatedBy: [str space].
 			str lf].
 		metadata at: #author ifPresent: [:description | str nextPutAll: description italic].
 		metadata at: #file ifPresent: [:file|
 			str 	lf
-				nextPutAll: ((file contractTo: 80) gray pointSize: Theme current dyboScriptFilePointSize)]
+				nextPutAll: ((file contractTo: 80) gray pointSize: Theme current dyboPointSizeTiny)]
 		]	! !
 
 !DKMScriptLibrary methodsFor: 'accessing' stamp: 'hlsf 21/Feb/2026, 9:03:07 am (UTC)'!
@@ -3918,9 +3918,9 @@ annotate: aPlacedMorph
 annotated
 	^ annotatedMorph ! !
 
-!AnnotatorMorph methodsFor: 'accessing' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
+!AnnotatorMorph methodsFor: 'accessing' stamp: 'hlsf 17/Dec/2026, 8:52:16 pm (UTC)'!
 frameWidth
-	^ Theme current dyboAnnotatorFrameWidth  / ((self scale max: 0.8) * (owner ifNotNil: [ owner scale max: 0.8] ifNil: [1]))! !
+	^ Theme current dyboWidthLarge  / ((self scale max: 0.8) * (owner ifNotNil: [ owner scale max: 0.8] ifNil: [1]))! !
 
 !AnnotatorMorph methodsFor: 'accessing' stamp: 'hlsf 3/Aug/2026, 1:51:04 pm (UTC)'!
 frozen: aBoolean
@@ -3969,11 +3969,11 @@ handlesMouseDown: event
 handlesMouseOver: event
 	^ presenter isTool: #pointer! !
 
-!AnnotatorMorph methodsFor: 'events' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
+!AnnotatorMorph methodsFor: 'events' stamp: 'hlsf 17/Dec/2026, 8:54:55 pm (UTC)'!
 mouseEnter: evt
 	| myInnerFrame |
 	self isFrozen ifFalse: [annotatedMorph triggerEvent: #enterAnnotator].
-	myInnerFrame := (self externalizeBoundsToWorld: self localBounds) insetBy: Theme current dyboAnnotatorEdgeWidth.
+	myInnerFrame := (self externalizeBoundsToWorld: self localBounds) insetBy: Theme current dyboPaddingLarge.
 	(myInnerFrame containsPoint: evt eventPosition) ifTrue: [^ self].
 	self removeAlarm: #removeHalo.
 	self show.
@@ -4727,7 +4727,7 @@ installScriptsFlap
 		target: PageMorph.
 	^ flap! !
 
-!DocumentView methodsFor: 'initialization' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
+!DocumentView methodsFor: 'initialization' stamp: 'hlsf 17/Dec/2026, 8:57:40 pm (UTC)'!
 installView
 " Install the complete view, for course document "
 	| row col btn |
@@ -4743,7 +4743,9 @@ installView
 		(self button: aZoomTool state: #isTool: size: DyboSystem miniToolbarSize)].	
 	col	addMorphUseAll: DyControlsManager spacer;
 		addMorph: self verticalWheel layoutSpec: (LayoutSpec fixedExtent: Theme current dyboWheelThickness @ Theme current dyboWheelLength).
-	row addMorph: col  layoutSpec: (LayoutSpec fixedWidth: Theme current dyboWheelsColumnWidth proportionalHeight: 1).
+	row addMorph: col  layoutSpec: (LayoutSpec 
+		fixedWidth: Theme current dyboWheelThickness + Theme current dyboWidthTiny 
+		proportionalHeight: 1).
 	self addMorph: row.
 	
 	" status bar and horizontal wheel at the bottom "
@@ -4866,7 +4868,7 @@ storeDataOn: aDataStream
 unsavedAttributes
 	^# (submorphs statusBar pageCount container)! !
 
-!DocumentView methodsFor: 'widget' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
+!DocumentView methodsFor: 'widget' stamp: 'hlsf 17/Dec/2026, 8:51:42 pm (UTC)'!
 button: symbol state: stateGetter size: size
 	"array first = menu label or button label
 	array second = button form = section mode
@@ -4884,17 +4886,17 @@ button: symbol state: stateGetter size: size
 		color: self defaultColor ;
 		selectedColor: self buttonColor ;
 		borderColor: self defaultColor darker;
-		borderWidth: Theme current dyboButtonBorderWidth;
+		borderWidth: Theme current dyboWidthSmall;
 		morphExtent: (size  * 1.3) rounded asPoint;
 		yourself	! !
 
-!DocumentView methodsFor: 'widget' stamp: 'CAP 16/Dec/2026, 6:28:57 pm (UTC)'!
+!DocumentView methodsFor: 'widget' stamp: 'hlsf 17/Dec/2026, 8:56:29 pm (UTC)'!
 horizontalWheel 
 	^ (WheelMorph target: presenter actionSelector: #moveOXAction:)
 		beHorizontal; 
 		factor: 1; 
 		setBalloonText: 'Scroll the document to the left or the right.' translated;
-		borderWidth: Theme current dyboWheelBorderWidth;
+		borderWidth: Theme current dyboWidthNormal;
 		color: Color orange;
 		borderColor: Color black;
 		yourself! !
@@ -4905,13 +4907,13 @@ openCircularToolbar
 		morphPosition: self activeHand morphPosition ;
 		openInWorld ! !
 
-!DocumentView methodsFor: 'widget' stamp: 'CAP 16/Dec/2026, 7:03:37 pm (UTC)'!
+!DocumentView methodsFor: 'widget' stamp: 'hlsf 17/Dec/2026, 8:59:15 pm (UTC)'!
 pageCounter
 "a view of the opage count"
 	^ pageCount ifNil: [
 		pageCount := TextParagraphMorph new
 			color: Color transparent;
-			padding: Theme current dyboPageCounterPadding;
+			padding: Theme current dyboGapTiny ;
 			borderWidth: 0;
 			yourself	]
 	
@@ -4929,10 +4931,10 @@ statusBar
 	
 	! !
 
-!DocumentView methodsFor: 'widget' stamp: 'CAP 16/Dec/2026, 7:03:37 pm (UTC)'!
+!DocumentView methodsFor: 'widget' stamp: 'hlsf 17/Dec/2026, 8:51:42 pm (UTC)'!
 statusBarInScroller
 	^ PluggableScrollPane new scroller: self statusBar; 
-		borderWidth: Theme current dyboStatusBarBorderWidth;
+		borderWidth: Theme current dyboWidthSmall ;
 		borderColor: Color transparent ;
 		color: Color transparent;
 		yourself! !
@@ -4952,25 +4954,25 @@ toolbarWith: aSpec
 					self 	button: aTool  state: #isTool: size: buttonWidth )] ].
 	^ toolbar! !
 
-!DocumentView methodsFor: 'widget' stamp: 'CAP 16/Dec/2026, 6:28:57 pm (UTC)'!
+!DocumentView methodsFor: 'widget' stamp: 'hlsf 17/Dec/2026, 8:56:29 pm (UTC)'!
 verticalWheel 
 	^  (WheelMorph target: self presenter actionSelector: #moveOYAction:)
 		beVertical; 
 		factor: 1; 
 		setBalloonText: 'Scroll the document up or down.' translated; 
-		borderWidth: Theme current dyboWheelBorderWidth;
+		borderWidth: Theme current dyboWidthNormal;
 		color: Color orange;
 		borderColor: Color  black ;
 		yourself		
 		! !
 
-!DocumentView methodsFor: 'widget' stamp: 'CAP 16/Dec/2026, 6:28:57 pm (UTC)'!
+!DocumentView methodsFor: 'widget' stamp: 'hlsf 17/Dec/2026, 8:56:29 pm (UTC)'!
 zoomWheel 
 	^  (WheelMorph target: self presenter actionSelector: #zoomAction:)
 		beVertical; 
 		factor: 0.005; 
 		setBalloonText: 'Zoom in or out the document.' translated; 
-		borderWidth: Theme current dyboWheelBorderWidth;
+		borderWidth: Theme current dyboWidthNormal;
 		color: Color gray;
 		borderColor: Color black;
 		yourself! !
@@ -5236,7 +5238,7 @@ mouseMove: event localPosition: localPosition
 		self executeAction].
 	prevPosition := localPosition! !
 
-!NavPreview methodsFor: 'drawing' stamp: 'CAP 16/Dec/2026, 7:03:37 pm (UTC)'!
+!NavPreview methodsFor: 'drawing' stamp: 'hlsf 17/Dec/2026, 8:51:42 pm (UTC)'!
 drawOn: canvas
 	| highlitArea adjustedArea |
 	super drawOn: canvas.
@@ -5244,7 +5246,7 @@ drawOn: canvas
 	highlitArea := Form extent: visibleArea extent depth: 32.
 	highlitArea copy: visibleArea from: original to: 0@0 rule: Form over.
 	canvas image: highlitArea at: adjustedArea origin.
-	canvas frameRectangle: adjustedArea borderWidth: Theme current dyboVisibleAreaFrameWidth color: Color white! !
+	canvas frameRectangle: adjustedArea borderWidth: Theme current dyboWidthSmall color: Color white! !
 
 !NavPreview methodsFor: 'as yet unclassified' stamp: 'hlsf 12/Nov/2026, 9:00:33 pm (UTC)'!
 executeAction
@@ -5276,7 +5278,7 @@ buildMorphicWindow
 	self activeHand newKeyboardFocus: codeView scroller.
 	layoutMorph adoptWidgetsColor: self widgetsColor! !
 
-!DKMScriptEditor methodsFor: 'GUI building' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
+!DKMScriptEditor methodsFor: 'GUI building' stamp: 'hlsf 17/Dec/2026, 8:51:42 pm (UTC)'!
 button: iconSymbol action: actionSelector help: helpString
 	^ (ButtonMorph model: self action: actionSelector)
 			icon: (DyboSystem icons getForm: iconSymbol ofSize: DyboSystem iconToolbarSize);
@@ -5284,11 +5286,11 @@ button: iconSymbol action: actionSelector help: helpString
 			color: self defaultColor;
 			selectedColor: self buttonColor ;
 			borderColor: self defaultBorderColor ;
-			borderWidth: Theme current dyboButtonBorderWidth;
+			borderWidth: Theme current dyboWidthSmall;
 			morphExtent: (DyboSystem iconToolbarSize * 1.3) rounded asPoint;
 			yourself! !
 
-!DKMScriptEditor methodsFor: 'GUI building' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
+!DKMScriptEditor methodsFor: 'GUI building' stamp: 'hlsf 17/Dec/2026, 8:51:42 pm (UTC)'!
 button: iconSymbol action: actionSelector state: getStateSel help: helpString
 	^ (ButtonMorph model: self stateGetter: getStateSel action: actionSelector)
 			icon: (DyboSystem icons getForm: iconSymbol ofSize: DyboSystem iconToolbarSize);
@@ -5296,7 +5298,7 @@ button: iconSymbol action: actionSelector state: getStateSel help: helpString
 			color: self defaultColor ;
 			selectedColor: self buttonColor ;
 			borderColor: self defaultBorderColor ;
-			borderWidth: Theme current dyboButtonBorderWidth;
+			borderWidth: Theme current dyboWidthSmall;
 			morphExtent: (DyboSystem iconToolbarSize * 1.3) rounded asPoint;
 			yourself! !
 
@@ -5335,10 +5337,10 @@ newPane
 		addMorphUseAll: self newCodeAndView;
 		yourself! !
 
-!DKMScriptEditor methodsFor: 'GUI building' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
+!DKMScriptEditor methodsFor: 'GUI building' stamp: 'hlsf 17/Dec/2026, 8:53:29 pm (UTC)'!
 newToolbar
 	^ LayoutMorph newRow
-		separation: (Theme current dyboToolbarSeparation @ 0) ;
+		separation: (Theme current dyboGapTiny @ 0) ;
 		addMorph: (playButton := self button: #keep action: #saveScript help: 'Save the script in my library.' translated);
 		addMorph: (playButton := self button: #play action: #executeScript help: 'Play the script.' translated);
 		addMorph: (self button: #debug action: #debugScript help: 'Debug the Smalltalk sketch.' translated);
@@ -5348,10 +5350,10 @@ newToolbar
 		addMorph: (self button: #doc action: #toggleHelp state: #isDocVisible help: 'Script help' translated)
 		yourself! !
 
-!DKMScriptEditor methodsFor: 'GUI building' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
+!DKMScriptEditor methodsFor: 'GUI building' stamp: 'hlsf 17/Dec/2026, 8:52:34 pm (UTC)'!
 plugDebugger
 " Install the debugger window at the place of the code viewer "
-	debugger layoutMorph borderWidth: Theme current dyboScriptPaneBorderWidth.
+	debugger layoutMorph borderWidth: Theme current dyboWidthTiny.
 	codeAndViewPanel replaceSubmorph: codeView by: debugger layoutMorph.			
 	debugger model when: #closeViews send: #stopDebbuger to: self.! !
 
@@ -5412,7 +5414,7 @@ defaultBorderColor
 defaultColor
 	^ Theme current workspace ! !
 
-!DKMScriptEditor methodsFor: 'initialization' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
+!DKMScriptEditor methodsFor: 'initialization' stamp: 'hlsf 17/Dec/2026, 8:52:34 pm (UTC)'!
 initialize
 	| book |
 	super initialize.
@@ -5428,7 +5430,7 @@ initialize
 		yourself.
 	plugView :=  LayoutMorph newRow
 		color: self color;
-		borderWidth: Theme current dyboScriptPaneBorderWidth;
+		borderWidth: Theme current dyboWidthTiny;
 		layoutSpec: LayoutSpec useAll! !
 
 !DKMScriptEditor methodsFor: 'accessing' stamp: 'hlsf 8/Mar/2025, 9:23:24 am (UTC)'!
@@ -5951,7 +5953,7 @@ handlesMouseOver: evt
 mouseEnter: evt
 	owner target removeAlarm: #removeHalo! !
 
-!Flap methodsFor: '*DyboDoc' stamp: 'CAP 16/Dec/2026, 7:03:37 pm (UTC)'!
+!Flap methodsFor: '*DyboDoc' stamp: 'hlsf 17/Dec/2026, 8:51:42 pm (UTC)'!
 scripts: dyboScripts
 	objects := dyboScripts collect: [:each | | item |
 		item := FlapItem 
@@ -5963,7 +5965,7 @@ scripts: dyboScripts
 			flap: self;
 			setProperty: #allowsItemDrag toValue: true;
 			adoptWidgetsColor: borderColor;
-			borderWidth: Theme current dyboPreviewBorderWidth.
+			borderWidth: Theme current dyboWidthSmall .
 		item imageMorph setBalloonText: each description.
 		item]! !
 

@@ -1,6 +1,6 @@
-'From Cuis7.11 [latest update: #8442] on 16 December 2026 at 4:04:16 pm'!
+'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 10:01:21 pm'!
 'Description '!
-!provides: 'Dybo' '1.310.5'!
+!provides: 'Dybo' '1.310.6'!
 !requires: 'Gettext' '1.32.0' '1.*.*'!
 !requires: 'OSProcess' '1.36.0' '1.*.*'!
 !requires: 'Goodies' '1.12.0' '1.*.*'!
@@ -8,6 +8,7 @@
 !requires: 'DyboDoc' '1.296.0' '1.*.*'!
 !requires: 'UI-Graphic-Import' '1.8.0' '1.*.*'!
 !requires: 'Neo-CSV-Core' '1.2.0' '1.*.*'!
+!requires: 'DyboTheme' '0.0.0' '0.*.*'!
 !requires: 'UI-Panel' '1.170.0' '1.*.*'!
 !requires: 'Compression' '1.45.0' '1.*.*'!
 !requires: 'Commander' '1.9.0' '1.*.*'!
@@ -2179,15 +2180,15 @@ defaultColor
 installDyboFullscreenView: aPresenter
 	self installDyboView: aPresenter in: DyboFullscreenView ! !
 
-!DyControlsManager methodsFor: 'initialization' stamp: 'CAP 16/Dec/2026, 7:03:37 pm (UTC)'!
+!DyControlsManager methodsFor: 'initialization' stamp: 'hlsf 17/Dec/2026, 8:53:29 pm (UTC)'!
 installDyboView: aPresenter in: aDyboViewClass
 	dyboView := aDyboViewClass for: aPresenter.
 	dyboView 
 		addMorph: self dyboToolbar 
 		layoutSpec: (LayoutSpec fixedHeight: Theme current dyboToolbarHeight).
 	dyboView layoutMorph
-		gap: Theme current dyboViewGap;
-		padding: Theme current dyboViewPadding. 
+		gap: Theme current dyboGapLarge;
+		padding: Theme current dyboGapTiny . 
 	self plugStart! !
 
 !DyControlsManager methodsFor: 'initialization' stamp: 'hlsf 25/Feb/2026, 7:49:51 am (UTC)'!
@@ -2330,10 +2331,10 @@ setExchangePathIn: label
 userDataView
 	^ BreadcrumbsPane on: DyUserData current with: DyViewerVisitor! !
 
-!DyControlsManager methodsFor: 'widget' stamp: 'CAP 16/Dec/2026, 7:03:37 pm (UTC)'!
+!DyControlsManager methodsFor: 'widget' stamp: 'hlsf 17/Dec/2026, 8:53:29 pm (UTC)'!
 dyboToolbar
 	| toolbar buttonWidth|
-	toolbar := LayoutMorph newRow separation: Theme current dyboToolbarSeparation.
+	toolbar := LayoutMorph newRow separation: Theme current dyboGapTiny.
 	buttonWidth := DyboSystem iconToolbarSize.
 	self dyboToolbarSpec do: [:aTool | 
 		aTool 
@@ -2349,7 +2350,7 @@ dyboToolbar
 dyboToolbarSpec
 	^ #(start tasks binder page spacer settings fullscreen quit)! !
 
-!DyControlsManager methodsFor: 'widget' stamp: 'CAP 16/Dec/2026, 7:03:37 pm (UTC)'!
+!DyControlsManager methodsFor: 'widget' stamp: 'hlsf 17/Dec/2026, 8:51:42 pm (UTC)'!
 on: aPresenter button: symbol state: stateGetter size: size
 	"array first = menu label or button label
 	array second = button form = section mode
@@ -2367,7 +2368,7 @@ on: aPresenter button: symbol state: stateGetter size: size
 		color: self defaultColor ;
 		selectedColor: self buttonColor ;
 		borderColor: self defaultColor darker;
-		borderWidth: Theme current dyboButtonBorderWidth;
+		borderWidth: Theme current dyboWidthSmall;
 		morphExtent: (size  * 1.3) rounded asPoint;
 		yourself	! !
 
@@ -2382,7 +2383,7 @@ spacer: size
 		morphWidth: size;
 		yourself! !
 
-!DyEditorVisitor methodsFor: 'visiting' stamp: 'CAP 16/Dec/2026, 7:03:37 pm (UTC)'!
+!DyEditorVisitor methodsFor: 'visiting' stamp: 'hlsf 17/Dec/2026, 8:54:55 pm (UTC)'!
 decoratedPaneFor: aMold labeled: aMessage
 	^ DecoratedPane 
 			open: (PluggableScrollPane new 
@@ -2390,7 +2391,7 @@ decoratedPaneFor: aMold labeled: aMessage
 				scroller: aMold newPane;
 				yourself) 
 			label: aMessage ::
-			padding: Theme current dyboPanePadding! !
+			padding: Theme current dyboPaddingLarge! !
 
 !DyEditorVisitor methodsFor: 'visiting' stamp: 'hlsf 14/Jul/2024, 8:59:55 am (UTC)'!
 visitAgenda: agenda
@@ -2461,14 +2462,14 @@ visitUserData: userData
 editorsFor: aCollection ofType: classModel 
 	^ self editorsFor: aCollection ofType: classModel in: nil! !
 
-!DyEditorVisitor methodsFor: 'ui' stamp: 'CAP 16/Dec/2026, 7:03:37 pm (UTC)'!
+!DyEditorVisitor methodsFor: 'ui' stamp: 'hlsf 17/Dec/2026, 8:54:55 pm (UTC)'!
 editorsFor: aCollection ofType: classModel in: anOwner
 " A decorated editor to edit a collection of models "
 	| listMorph quickButtons decoratedPanel |
 	listMorph := PluggableListMorph 
 		withModel: (ListModel with: aCollection )		
 		listGetter: #list indexGetter: #listIndex indexSetter: #listIndex:.
-	decoratedPanel := DecoratedPane open: listMorph label: classModel pluralLabel :: padding: Theme current dyboPanePadding.
+	decoratedPanel := DecoratedPane open: listMorph label: classModel pluralLabel :: padding: Theme current dyboPaddingLarge.
 	quickButtons := OrderedCollection new.
 	quickButtons add: (PluggableButtonMorph model: self action: #quickAdd: 
 			actionArgument: (Array with: classModel with: decoratedPanel with: listMorph with: anOwner) ::
@@ -2657,7 +2658,7 @@ quickImport: args
 paneFor: anObject label: aTitle 
 	^self paneFor: anObject label: aTitle browse: true! !
 
-!DyViewerVisitor methodsFor: 'ui' stamp: 'CAP 16/Dec/2026, 7:03:37 pm (UTC)'!
+!DyViewerVisitor methodsFor: 'ui' stamp: 'hlsf 17/Dec/2026, 8:54:55 pm (UTC)'!
 paneFor: anObject label: aTitle browse: canBeBrowsed
 " Present the view of an object in a decorated pane with a title "
 	| viewBuilderMessage attributeView scroller |
@@ -2670,7 +2671,7 @@ paneFor: anObject label: aTitle browse: canBeBrowsed
 		scroller: attributeView.
 	attributeView morphWidth: scroller viewableExtent x.
 	^ DecoratedPane open: scroller label: aTitle ::
-		padding: Theme current dyboPanePadding! !
+		padding: Theme current dyboPaddingLarge! !
 
 !DyViewerVisitor methodsFor: 'ui' stamp: 'hlsf 26/Jul/2026, 2:38:38 pm (UTC)'!
 plugView: aMorph
@@ -4276,13 +4277,13 @@ taskIndex: anIndex
 tasks
 	^ DyUserData current tasks sorted: [:taskA :taskB | taskA > taskB]! !
 
-!DyAgendaView methodsFor: 'accessing task' stamp: 'CAP 16/Dec/2026, 7:03:37 pm (UTC)'!
+!DyAgendaView methodsFor: 'accessing task' stamp: 'hlsf 17/Dec/2026, 8:49:26 pm (UTC)'!
 tasksWidget
 	^ self tasks collect: [:aTask | | label |
 		label := self labelForTask: aTask.
 		LayoutMorph newRow
 			color: Color transparent;
-			gap: Theme current dyboTaskRowGap;
+			gap: Theme current dyboGapSmall;
 			addMorph: (PluggableButtonMorph model: presenter action: #deleteTask: actionArgument: aTask ::
 				icon: Theme current cancelIcon;
 				buttonStyle: #none;
@@ -4376,7 +4377,7 @@ documentSelectorPanel
 		addMorphUseAll: DyControlsManager spacer;
 		addMorph: self sortListMorph layoutSpec: LayoutSpec keepMorphExtent ! !
 
-!DyBinderView methodsFor: 'GUI building' stamp: 'CAP 16/Dec/2026, 7:03:37 pm (UTC)'!
+!DyBinderView methodsFor: 'GUI building' stamp: 'hlsf 17/Dec/2026, 8:51:42 pm (UTC)'!
 previewFor: aDocFile
 	| buttons morph |
 	buttons := OrderedCollection new.
@@ -4406,12 +4407,12 @@ previewFor: aDocFile
 		buttons: buttons
 		label: aDocFile title ::
 		color: self defaultColor darker;
-		borderWidth: Theme current dyboPreviewBorderWidth;
+		borderWidth: Theme current dyboWidthSmall ;
 		borderColor: (aDocFile isSaved ifTrue: [self defaultColor muchDarker] ifFalse: [Color red]).
 	morph when: #doubleClick send: #renameDocument: to: presenter.
 	^ morph ! !
 
-!DyBinderView methodsFor: 'GUI building' stamp: 'CAP 16/Dec/2026, 7:03:37 pm (UTC)'!
+!DyBinderView methodsFor: 'GUI building' stamp: 'hlsf 17/Dec/2026, 8:54:55 pm (UTC)'!
 previewsPanel
 " A view to present previews of the selected documents from the documentSelectorPanel "
 	| quickButtons |
@@ -4434,7 +4435,7 @@ previewsPanel
 		open: previewPanel 
 		label:  'My courses' translated
 		quickButtons: quickButtons ::
-		padding: Theme current dyboPanePadding! !
+		padding: Theme current dyboPaddingLarge! !
 
 !DyBinderView methodsFor: 'GUI building' stamp: 'hlsf 26/May/2024, 1:45:44 pm (UTC)'!
 topicListMorph
@@ -4611,7 +4612,7 @@ documentSelectorPanel
 		addMorphUseAll: DyControlsManager spacer;
 		addMorph: self sortListMorph layoutSpec: LayoutSpec keepMorphExtent ! !
 
-!DyStartView methodsFor: 'GUI building' stamp: 'CAP 16/Dec/2026, 7:03:37 pm (UTC)'!
+!DyStartView methodsFor: 'GUI building' stamp: 'hlsf 17/Dec/2026, 8:51:42 pm (UTC)'!
 previewFor: aDocFile
 	| buttons morph decorated classGroup indicativeColor |
 	indicativeColor := aDocFile isCourse ifTrue: [Color blue darker] ifFalse: [Color red darker].
@@ -4626,7 +4627,7 @@ previewFor: aDocFile
 		image:  aDocFile preview
 		buttons: buttons
 		label: aDocFile title ::
-		borderWidth: Theme current dyboPreviewBorderWidth.
+		borderWidth: Theme current dyboWidthSmall .
 	morph setBalloonText: (Text streamContents: [:str |
 		str nextPutAll: aDocFile title bold;
 			nextPut: Character lf;
@@ -4641,14 +4642,14 @@ previewFor: aDocFile
 	morph borderColor: indicativeColor.
 	^ decorated ! !
 
-!DyStartView methodsFor: 'GUI building' stamp: 'CAP 16/Dec/2026, 7:03:37 pm (UTC)'!
+!DyStartView methodsFor: 'GUI building' stamp: 'hlsf 17/Dec/2026, 8:54:55 pm (UTC)'!
 previewsPanel
 " A view to present previews of the selected documents from the documentSelectorPanel "
 	previewPanel := FlowLayoutMorph new :: name: 'Preview panel'.
 	^ DecoratedPane 
 		open: previewPanel 
 		label:  'My documents' translated ::
-		padding: Theme current dyboPanePadding! !
+		padding: Theme current dyboPaddingLarge! !
 
 !DyStartView methodsFor: 'GUI building' stamp: 'hlsf 15/Apr/2026, 10:31:46 am (UTC)'!
 quantityListMorph
@@ -5389,163 +5390,6 @@ restoreAttributes: backup
 unsavedAttributes
 "In the context for save in a DataStream, return a symbol collection of unsaved attributes"
 	^ #()! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboAnnotatorEdgeWidth
-	^ self dyboConvertToDevicePixels: 20! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboAnnotatorFrameWidth
-	^ self dyboConvertToDevicePixels: 12! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboButtonBorderWidth
-	^ self dyboConvertToDevicePixels: 2! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboCalibratorButtonGap
-	^ self dyboConvertToDevicePixels: 5! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboCalibratorIncreaseButtonPosition
-	^ self dyboConvertToDevicePixels: 290@150! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboCalibratorMinimumExtent
-	^ self dyboConvertToDevicePixels: 700@180! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboCircularToolbarButtonSize
-	^ DyboSystem iconToolbarSize + (self dyboConvertToDevicePixels: 8)! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboCircularToolbarDropDownHeight
-	^ self dyboConvertToDevicePixels: 15! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboCircularToolbarExtent
-	^ self dyboConvertToDevicePixels: 180! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboConvertToDevicePixels: aLogicalMeasure
-	"The measures of Dybo are designed for a standard display, the host screen may be denser, as a Retina display"
-	^ (aLogicalMeasure * DisplayScreen hostOSScaleFactor) rounded! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboDocumentToolbarHeight
-	^ DyboSystem miniToolbarSize + (self dyboConvertToDevicePixels: 4)! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboDocumentToolbarSeparation
-	^ self dyboConvertToDevicePixels: 2! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboExchangeRowSeparation
-	^ self dyboConvertToDevicePixels: 10! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboPageCounterPadding
-	^ self dyboConvertToDevicePixels: 4@4! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboPageCounterWidth
-	^ self dyboConvertToDevicePixels: 12! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboPageNavigationIconSize
-	^ self dyboConvertToDevicePixels: 60! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboPanePadding
-	^ self dyboConvertToDevicePixels: 20! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboPreviewBorderWidth
-	^ self dyboConvertToDevicePixels: 2! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboPreviewBottomCrop
-	^ self dyboConvertToDevicePixels: 40! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboPreviewPanePadding
-	^ self dyboConvertToDevicePixels: 20@10! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboScriptEditorMinimumExtent
-	^ self dyboConvertToDevicePixels: 800@600! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboScriptFilePointSize
-	^ self dyboConvertToDevicePixels: 8! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboScriptPaneBorderWidth
-	^ self dyboConvertToDevicePixels: 1! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboScriptTagPointSize
-	^ self dyboConvertToDevicePixels: 9! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboStatusBarBorderWidth
-	^ self dyboConvertToDevicePixels: 2! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboTaskRowGap
-	^ self dyboConvertToDevicePixels: 8! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboToolbarHeight
-	^ DyboSystem iconToolbarSize + (self dyboConvertToDevicePixels: 4)! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboToolbarIconSize
-	^ self dyboConvertToDevicePixels: 32! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboToolbarSeparation
-	^ self dyboConvertToDevicePixels: 5! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboViewGap
-	^ self dyboConvertToDevicePixels: 20! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboViewPadding
-	^ self dyboConvertToDevicePixels: 5@5! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboVisibleAreaFrameWidth
-	^ self dyboConvertToDevicePixels: 2! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboWheelBorderWidth
-	^ self dyboConvertToDevicePixels: 3! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboWheelLength
-	^ self dyboConvertToDevicePixels: 120! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboWheelThickness
-	^ self dyboConvertToDevicePixels: 24! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboWheelsColumnWidth
-	^ self dyboWheelThickness + (self dyboConvertToDevicePixels: 1)! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboWizardMinimumExtent
-	^ self dyboConvertToDevicePixels: 800@600! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboWizardScreenMargin
-	^ self dyboConvertToDevicePixels: 0@100! !
-
-!Theme methodsFor: '*Dybo-Theme' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
-dyboWorkspaceExtent
-	^ self dyboConvertToDevicePixels: 550@200! !
 
 !Date methodsFor: '*Dybo-printing' stamp: 'hlsf 29/Jul/2023, 1:51:19 pm (UTC)'!
 ddmmyy
