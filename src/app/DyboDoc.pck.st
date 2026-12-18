@@ -1,6 +1,6 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 10:01:29 pm'!
+'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 10:25:55 pm'!
 'Description '!
-!provides: 'DyboDoc' '1.324.4'!
+!provides: 'DyboDoc' '1.324.5'!
 !requires: 'DKM-Geo-Map' '1.0.6' '1.*.*'!
 !requires: 'SimplifiedDebugger' '1.0.0' '1.*.*'!
 !requires: 'DyboTools-Geometry' '1.26.0' '1.*.*'!
@@ -4690,14 +4690,14 @@ installGeometryToolsFlap
 		target: PageMorph.
 	^ flap! !
 
-!DocumentView methodsFor: 'initialization' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
+!DocumentView methodsFor: 'initialization' stamp: 'hlsf 18/Dec/2026, 9:07:00 pm (UTC)'!
 installMiniView
 " Install the minimalist view, for assignment (task) "
 	viewType := #mini.
 	presenter view: self.
 	self 
 		addMorph: (self toolbarWith: self miniToolbarSpec)
-		layoutSpec: (LayoutSpec fixedHeight: Theme current dyboDocumentToolbarHeight).
+		layoutSpec: (LayoutSpec fixedHeight: Theme current dyboIconTiny + Theme current dyboGapTiny).
 	self	addMorphUseAll: container.
 	self adoptWidgetsColor: self defaultBorderColor.
 	presenter penTool! !
@@ -4727,20 +4727,20 @@ installScriptsFlap
 		target: PageMorph.
 	^ flap! !
 
-!DocumentView methodsFor: 'initialization' stamp: 'hlsf 17/Dec/2026, 8:57:40 pm (UTC)'!
+!DocumentView methodsFor: 'initialization' stamp: 'hlsf 18/Dec/2026, 9:07:31 pm (UTC)'!
 installView
 " Install the complete view, for course document "
 	| row col btn |
 	viewType := #full.
 	presenter view: self.
 	self 	addMorph: (self toolbarWith: self toolbarSpec)
-		layoutSpec: (LayoutSpec fixedHeight: Theme current dyboDocumentToolbarHeight).
+		layoutSpec: (LayoutSpec fixedHeight: Theme current dyboIconTiny + Theme current dyboGapTiny).
 	row := LayoutMorph newRow addMorphUseAll: container.
 	" vertical and zoom wheels at the right "
 	col := LayoutMorph newColumn name: #wheelsYZ.
 	col addMorph: self zoomWheel layoutSpec: (LayoutSpec fixedExtent: Theme current dyboWheelThickness @ Theme current dyboWheelLength).
 	#(zoom100 fitWidth fitScreen) do: [:aZoomTool | col addMorph: 
-		(self button: aZoomTool state: #isTool: size: DyboSystem miniToolbarSize)].	
+		(self button: aZoomTool state: #isTool: size: Theme current dyboIconTiny)].	
 	col	addMorphUseAll: DyControlsManager spacer;
 		addMorph: self verticalWheel layoutSpec: (LayoutSpec fixedExtent: Theme current dyboWheelThickness @ Theme current dyboWheelLength).
 	row addMorph: col  layoutSpec: (LayoutSpec 
@@ -4751,10 +4751,10 @@ installView
 	" status bar and horizontal wheel at the bottom "
 	btn := PluggableButtonMorph model: presenter action: #navigatePage ::
 		actWhen: #buttonDown;
-		icon: (DyboSystem icons getForm: #drag ofSize: Theme current dyboPageNavigationIconSize);
+		icon: (DyboSystem icons getForm: #drag ofSize: Theme current dyboIconLarge);
 		buttonStyle: #none.
 	row := LayoutMorph newRow name: #wheelX.
-	row addMorph: self pageCounter layoutSpec: (LayoutSpec fixedWidth: Theme current dyboPageCounterWidth) ;
+	row addMorph: self pageCounter layoutSpec: (LayoutSpec fixedWidth: Theme current dyboWidthLarge) ;
 		addMorphUseAll: self statusBarInScroller;
 		addMorph:self horizontalWheel layoutSpec: (LayoutSpec fixedExtent: Theme current dyboWheelLength @ Theme current dyboWheelThickness);
 		addMorph: btn layoutSpec: (LayoutSpec fixedExtent: Theme current dyboWheelThickness asPoint).
@@ -4939,11 +4939,11 @@ statusBarInScroller
 		color: Color transparent;
 		yourself! !
 
-!DocumentView methodsFor: 'widget' stamp: 'CAP 16/Dec/2026, 7:03:37 pm (UTC)'!
+!DocumentView methodsFor: 'widget' stamp: 'hlsf 18/Dec/2026, 9:13:25 pm (UTC)'!
 toolbarWith: aSpec
 	| toolbar buttonWidth |
-	toolbar := LayoutMorph newRow separation: Theme current dyboDocumentToolbarSeparation.
-	buttonWidth := DyboSystem miniToolbarSize.
+	toolbar := LayoutMorph newRow separation: Theme current dyboGapTiny // 2.
+	buttonWidth := Theme current dyboIconTiny.
 	aSpec do: [:aTool | 
 		aTool 
 			caseOf: {
@@ -5278,28 +5278,28 @@ buildMorphicWindow
 	self activeHand newKeyboardFocus: codeView scroller.
 	layoutMorph adoptWidgetsColor: self widgetsColor! !
 
-!DKMScriptEditor methodsFor: 'GUI building' stamp: 'hlsf 17/Dec/2026, 8:51:42 pm (UTC)'!
+!DKMScriptEditor methodsFor: 'GUI building' stamp: 'hlsf 18/Dec/2026, 8:58:48 pm (UTC)'!
 button: iconSymbol action: actionSelector help: helpString
 	^ (ButtonMorph model: self action: actionSelector)
-			icon: (DyboSystem icons getForm: iconSymbol ofSize: DyboSystem iconToolbarSize);
+			icon: (DyboSystem icons getForm: iconSymbol ofSize: Theme current dyboIconSmall);
 			setBalloonText: helpString ;
 			color: self defaultColor;
 			selectedColor: self buttonColor ;
 			borderColor: self defaultBorderColor ;
 			borderWidth: Theme current dyboWidthSmall;
-			morphExtent: (DyboSystem iconToolbarSize * 1.3) rounded asPoint;
+			morphExtent: (Theme current dyboIconSmall * 1.3) rounded asPoint;
 			yourself! !
 
-!DKMScriptEditor methodsFor: 'GUI building' stamp: 'hlsf 17/Dec/2026, 8:51:42 pm (UTC)'!
+!DKMScriptEditor methodsFor: 'GUI building' stamp: 'hlsf 18/Dec/2026, 8:59:02 pm (UTC)'!
 button: iconSymbol action: actionSelector state: getStateSel help: helpString
 	^ (ButtonMorph model: self stateGetter: getStateSel action: actionSelector)
-			icon: (DyboSystem icons getForm: iconSymbol ofSize: DyboSystem iconToolbarSize);
+			icon: (DyboSystem icons getForm: iconSymbol ofSize: Theme current dyboIconSmall);
 			setBalloonText: helpString ;
 			color: self defaultColor ;
 			selectedColor: self buttonColor ;
 			borderColor: self defaultBorderColor ;
 			borderWidth: Theme current dyboWidthSmall;
-			morphExtent: (DyboSystem iconToolbarSize * 1.3) rounded asPoint;
+			morphExtent: (Theme current dyboIconSmall * 1.3) rounded asPoint;
 			yourself! !
 
 !DKMScriptEditor methodsFor: 'GUI building' stamp: 'hlsf 8/Mar/2025, 4:18:06 pm (UTC)'!
@@ -5363,35 +5363,35 @@ plugDebugger: aDebugger
 	debugger := aDebugger.
 	self plugDebugger ! !
 
-!DKMScriptEditor methodsFor: 'GUI building' stamp: 'hlsf 22/Feb/2026, 8:00:34 am (UTC)'!
+!DKMScriptEditor methodsFor: 'GUI building' stamp: 'hlsf 18/Dec/2026, 8:59:15 pm (UTC)'!
 switchToPauseButton
 " 
 Switch to pause sketch action 
 "
 	playButton 
-		icon: (DyboSystem icons getForm: #pause ofSize: DyboSystem iconToolbarSize);
+		icon: (DyboSystem icons getForm: #pause ofSize: Theme current dyboIconSmall);
 		action: #pauseScript;
 		setBalloonText: 'Pause the Smalltalk sketch.' translated;
 		redrawNeeded ! !
 
-!DKMScriptEditor methodsFor: 'GUI building' stamp: 'hlsf 22/Feb/2026, 8:00:34 am (UTC)'!
+!DKMScriptEditor methodsFor: 'GUI building' stamp: 'hlsf 18/Dec/2026, 8:59:20 pm (UTC)'!
 switchToPlayButton
 " 
 Switch to play sketch action 
 "
 	playButton 
-		icon: (DyboSystem icons getForm: #play ofSize: DyboSystem iconToolbarSize);
+		icon: (DyboSystem icons getForm: #play ofSize: Theme current dyboIconSmall);
 		action: #executeScript;
 		setBalloonText: 'Play the Smalltalk sketch.' translated;
 		redrawNeeded.! !
 
-!DKMScriptEditor methodsFor: 'GUI building' stamp: 'hlsf 22/Feb/2026, 8:00:34 am (UTC)'!
+!DKMScriptEditor methodsFor: 'GUI building' stamp: 'hlsf 18/Dec/2026, 8:59:26 pm (UTC)'!
 switchToResumeButton
 " 
 Switch to resume sketch action
 "
 	playButton 
-		icon: (DyboSystem icons getForm: #resume ofSize: DyboSystem iconToolbarSize);
+		icon: (DyboSystem icons getForm: #resume ofSize: Theme current dyboIconSmall);
 		action: #resumeScript;
 		setBalloonText: 'Resume the Smalltalk sketch.' translated;
 		redrawNeeded ! !

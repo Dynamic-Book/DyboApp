@@ -1,6 +1,6 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 10:01:21 pm'!
+'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 10:25:48 pm'!
 'Description '!
-!provides: 'Dybo' '1.310.6'!
+!provides: 'Dybo' '1.310.7'!
 !requires: 'Gettext' '1.32.0' '1.*.*'!
 !requires: 'OSProcess' '1.36.0' '1.*.*'!
 !requires: 'Goodies' '1.12.0' '1.*.*'!
@@ -1460,14 +1460,6 @@ start
 				morphPosition: 0@0;
 				morphExtent: RealEstateAgent maximumUsableArea extent - Theme current dyboWizardScreenMargin]! !
 
-!DyPlatform methodsFor: 'user interface' stamp: 'CAP 16/Dec/2026, 6:28:56 pm (UTC)'!
-iconToolbarSize
-	^ Theme current dyboToolbarIconSize! !
-
-!DyPlatform methodsFor: 'user interface' stamp: 'hlsf 14/Aug/2023, 8:11:06 pm (UTC)'!
-miniToolbarSize
-	^ self iconToolbarSize // 2! !
-
 !DyPlatform methodsFor: 'user interface' stamp: 'hlsf 24/Feb/2026, 1:04:06 pm (UTC)'!
 toggleFullscreen
 	fullscreen := fullscreen not.
@@ -1646,20 +1638,10 @@ icon: svgDescription
 	^ svg imageForm: (iconExtent normalized * 64) rounded depth: 32
 		! !
 
-!DyboSystem class methodsFor: 'user interface' stamp: 'hlsf 14/Aug/2023, 8:11:06 pm (UTC)'!
-iconToolbarSize
-" Size of the squared icons in the top toolbar"
-	^ platform iconToolbarSize ! !
-
 !DyboSystem class methodsFor: 'user interface' stamp: 'hlsf 24/Dec/2024, 1:38:43 pm (UTC)'!
 icons
 " Access to the icons manager"
 	^ platform icons! !
-
-!DyboSystem class methodsFor: 'user interface' stamp: 'hlsf 13/Aug/2023, 3:16:57 pm (UTC)'!
-miniToolbarSize
-" Size of the squared icons in the secondary toolbar"
-	^ platform miniToolbarSize ! !
 
 !DyboSystem class methodsFor: 'user interface' stamp: 'hlsf 26/Sep/2026, 2:18:32 pm (UTC)'!
 newProgressBar: aTitle
@@ -1954,7 +1936,7 @@ addChevron: data to: aToolbar
 		setBalloonText: data third ;
 		yourself	! !
 
-!DyControlsManager methodsFor: 'circular toolbar' stamp: 'CAP 16/Dec/2026, 7:03:37 pm (UTC)'!
+!DyControlsManager methodsFor: 'circular toolbar' stamp: 'hlsf 18/Dec/2026, 9:23:11 pm (UTC)'!
 documentCircularToolbar
 	| toolsData circularToolbar |
 	toolsData := OrderedCollection 
@@ -1967,11 +1949,11 @@ documentCircularToolbar
 		color: dyboView defaultColor ;
 		selectedColor: dyboView buttonColor;
 		extent: Theme current dyboCircularToolbarExtent;
-		buttonSize: Theme current dyboCircularToolbarButtonSize;
-		dropDownHeight: Theme current dyboCircularToolbarDropDownHeight.
+		buttonSize: Theme current dyboIconNormal;
+		dropDownHeight: Theme current dyboIconTiny.
 	toolsData do: [:subToolsData | | dropDown |
 		dropDown := (self addChevron: subToolsData first to: circularToolbar) addDropDown .
-		subToolsData do: [:aToolData | self addChevron: aToolData to: dropDown subtoolbar 		] ].
+		subToolsData do: [:aToolData | self addChevron: aToolData to: dropDown subtoolbar ] ].
 	self when: #switchView send: #delete to: circularToolbar.
 	^ circularToolbar ! !
 
@@ -1989,11 +1971,11 @@ eraser: squareWidth width: width
 	^ aForm eraseShape: (mask asFormOfDepth: 1)
 ! !
 
-!DyControlsManager methodsFor: 'circular toolbar' stamp: 'hlsf 22/Feb/2026, 8:00:34 am (UTC)'!
+!DyControlsManager methodsFor: 'circular toolbar' stamp: 'hlsf 18/Dec/2026, 8:57:48 pm (UTC)'!
 eraserSizeTools
 " Data to build the circular sub toolbar of nib size "
 	| size help |
-	size := DyboSystem iconToolbarSize.
+	size := Theme current dyboIconSmall.
 	help := 'Erase with a width of {1} pixels.' translated.
 	^ #(4 8 16 ) collect: [:eraserSize | 
 		Array 
@@ -2016,11 +1998,11 @@ handStroke: squareWidth width: width color: color
 	^ aForm
 ! !
 
-!DyControlsManager methodsFor: 'circular toolbar' stamp: 'hlsf 10/May/2026, 8:35:54 am (UTC)'!
+!DyControlsManager methodsFor: 'circular toolbar' stamp: 'hlsf 18/Dec/2026, 8:57:58 pm (UTC)'!
 highlighterColorTools
 " Data to build the circular sub toolbar of highlighter colors "
 	| size help |
-	size := DyboSystem iconToolbarSize .
+	size := Theme current dyboIconSmall.
 	help := 'Highlight with a {1} color.' translated.
 	" XXX any other idea to get the color strings taken in consideration for translation? "	
 	'yellow' translated. " Other colors marked for translation in penColorToolsOn: method "
@@ -2030,11 +2012,11 @@ highlighterColorTools
 			with: (self icons getForm: HighlighterTool iconName ofSize: size fill: (Color perform: aColor asSymbol))
 			with: (help format: {aColor translated})]! !
 
-!DyControlsManager methodsFor: 'circular toolbar' stamp: 'hlsf 22/Feb/2026, 8:00:34 am (UTC)'!
+!DyControlsManager methodsFor: 'circular toolbar' stamp: 'hlsf 18/Dec/2026, 8:58:08 pm (UTC)'!
 highligtherSizeTools
 " Data to build the circular sub toolbar of highligther size "
 	| size help |
-	size := DyboSystem iconToolbarSize.
+	size := Theme current dyboIconSmall.
 	help := 'Highlit with a width of {1} pixels.' translated.
 	^ #(10 20 40) collect: [:nibSize | 
 		Array 
@@ -2042,11 +2024,11 @@ highligtherSizeTools
 			with: (self tile: size width: nibSize / 2.0 color: (Color black))
 			with: (help format: {nibSize })		 	]! !
 
-!DyControlsManager methodsFor: 'circular toolbar' stamp: 'hlsf 22/Feb/2026, 8:00:34 am (UTC)'!
+!DyControlsManager methodsFor: 'circular toolbar' stamp: 'hlsf 18/Dec/2026, 8:58:15 pm (UTC)'!
 nibSizeTools
 " Data to build the circular sub toolbar of nib size "
 	| size help |
-	size := DyboSystem iconToolbarSize.
+	size := Theme current dyboIconSmall.
 	help := 'Write with a width of {1} pixel(s).' translated.
 	^ #(0.5 0.8 1 2 4 6 8 ) collect: [:nibSize | 
 		Array 
@@ -2054,11 +2036,11 @@ nibSizeTools
 			with: (self handStroke: size width: nibSize color: Color black)
 			with: (help format: {nibSize })		 	]! !
 
-!DyControlsManager methodsFor: 'circular toolbar' stamp: 'hlsf 10/May/2026, 8:36:04 am (UTC)'!
+!DyControlsManager methodsFor: 'circular toolbar' stamp: 'hlsf 18/Dec/2026, 8:58:21 pm (UTC)'!
 penColorTools
 " Data to build the circular sub toolbar of pen colors "
 	| size help |
-	size := DyboSystem iconToolbarSize.
+	size := Theme current dyboIconSmall.
 	help := 'Write with a {1} color.' translated.
 	" XXX any other idea to get the color strings taken in consideration for translation? "	
 	'black' translated. 'blue' translated. 	'green' translated. 'red' translated. 'white' translated.
@@ -2180,12 +2162,12 @@ defaultColor
 installDyboFullscreenView: aPresenter
 	self installDyboView: aPresenter in: DyboFullscreenView ! !
 
-!DyControlsManager methodsFor: 'initialization' stamp: 'hlsf 17/Dec/2026, 8:53:29 pm (UTC)'!
+!DyControlsManager methodsFor: 'initialization' stamp: 'hlsf 18/Dec/2026, 9:08:13 pm (UTC)'!
 installDyboView: aPresenter in: aDyboViewClass
 	dyboView := aDyboViewClass for: aPresenter.
 	dyboView 
 		addMorph: self dyboToolbar 
-		layoutSpec: (LayoutSpec fixedHeight: Theme current dyboToolbarHeight).
+		layoutSpec: (LayoutSpec fixedHeight: Theme current dyboIconSmall + Theme current dyboGapTiny).
 	dyboView layoutMorph
 		gap: Theme current dyboGapLarge;
 		padding: Theme current dyboGapTiny . 
@@ -2271,11 +2253,11 @@ calibratorView
 		action: [DyboSystem ppcm: pane pane ppcm].
 	^ pane! !
 
-!DyControlsManager methodsFor: 'setting views' stamp: 'CAP 16/Dec/2026, 7:03:37 pm (UTC)'!
+!DyControlsManager methodsFor: 'setting views' stamp: 'hlsf 18/Dec/2026, 9:11:17 pm (UTC)'!
 exchangeDataView
 	| column row label morph |
 	column := LayoutMorph newColumn color: Color transparent.
-	row := LayoutMorph newRow color: Color transparent :: separation: Theme current dyboExchangeRowSeparation .
+	row := LayoutMorph newRow color: Color transparent :: separation: Theme current dyboGapSmall .
 	self setExchangePathIn: (label := LabelMorph new).
 	row addMorph: label.
 	morph := PluggableButtonMorph 
@@ -2331,11 +2313,11 @@ setExchangePathIn: label
 userDataView
 	^ BreadcrumbsPane on: DyUserData current with: DyViewerVisitor! !
 
-!DyControlsManager methodsFor: 'widget' stamp: 'hlsf 17/Dec/2026, 8:53:29 pm (UTC)'!
+!DyControlsManager methodsFor: 'widget' stamp: 'hlsf 18/Dec/2026, 8:57:39 pm (UTC)'!
 dyboToolbar
 	| toolbar buttonWidth|
 	toolbar := LayoutMorph newRow separation: Theme current dyboGapTiny.
-	buttonWidth := DyboSystem iconToolbarSize.
+	buttonWidth := Theme current dyboIconSmall.
 	self dyboToolbarSpec do: [:aTool | 
 		aTool 
 			caseOf: {
