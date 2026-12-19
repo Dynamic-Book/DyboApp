@@ -1,6 +1,6 @@
-'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 10:25:48 pm'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 11:18:19 am'!
 'Description '!
-!provides: 'Dybo' '1.310.7'!
+!provides: 'Dybo' '1.310.8'!
 !requires: 'Gettext' '1.32.0' '1.*.*'!
 !requires: 'OSProcess' '1.36.0' '1.*.*'!
 !requires: 'Goodies' '1.12.0' '1.*.*'!
@@ -1449,16 +1449,17 @@ loadAndConvert
 	^ self basicNew
 		loadAndConvert! !
 
-!Dybo class methodsFor: 'instance creation' stamp: 'CAP 16/Dec/2026, 7:03:37 pm (UTC)'!
+!Dybo class methodsFor: 'instance creation' stamp: 'hlsf 19/Dec/2026, 9:14:20 am (UTC)'!
 start
 " 	I am starting operation,  
 	if user data does not exist I start the Dybo Wiizard, otherwise I just load the data "
 	DyboSystem isUserData 
 		ifTrue: [self load] 
-		ifFalse: [
+		ifFalse: [ | myExtent |
+			myExtent := Theme current dyboExtentToDisplay: 0@0.
 			DyWizardNewUser open: DyNewUser new :: 
-				morphPosition: 0@0;
-				morphExtent: RealEstateAgent maximumUsableArea extent - Theme current dyboWizardScreenMargin]! !
+				position: myExtent origin
+				extent: myExtent extent]! !
 
 !DyPlatform methodsFor: 'user interface' stamp: 'hlsf 24/Feb/2026, 1:04:06 pm (UTC)'!
 toggleFullscreen
@@ -1936,7 +1937,7 @@ addChevron: data to: aToolbar
 		setBalloonText: data third ;
 		yourself	! !
 
-!DyControlsManager methodsFor: 'circular toolbar' stamp: 'hlsf 18/Dec/2026, 9:23:11 pm (UTC)'!
+!DyControlsManager methodsFor: 'circular toolbar' stamp: 'hlsf 19/Dec/2026, 9:19:29 am (UTC)'!
 documentCircularToolbar
 	| toolsData circularToolbar |
 	toolsData := OrderedCollection 
@@ -1948,7 +1949,7 @@ documentCircularToolbar
 	circularToolbar := CircularToolbarMorph new
 		color: dyboView defaultColor ;
 		selectedColor: dyboView buttonColor;
-		extent: Theme current dyboCircularToolbarExtent;
+		extent: (Theme current dyboConvertToDevicePixels: 180);
 		buttonSize: Theme current dyboIconNormal;
 		dropDownHeight: Theme current dyboIconTiny.
 	toolsData do: [:subToolsData | | dropDown |
@@ -2365,7 +2366,7 @@ spacer: size
 		morphWidth: size;
 		yourself! !
 
-!DyEditorVisitor methodsFor: 'visiting' stamp: 'hlsf 17/Dec/2026, 8:54:55 pm (UTC)'!
+!DyEditorVisitor methodsFor: 'visiting' stamp: 'hlsf 19/Dec/2026, 9:20:27 am (UTC)'!
 decoratedPaneFor: aMold labeled: aMessage
 	^ DecoratedPane 
 			open: (PluggableScrollPane new 
@@ -2373,7 +2374,7 @@ decoratedPaneFor: aMold labeled: aMessage
 				scroller: aMold newPane;
 				yourself) 
 			label: aMessage ::
-			padding: Theme current dyboPaddingLarge! !
+			padding: Theme current dyboGapLarge ! !
 
 !DyEditorVisitor methodsFor: 'visiting' stamp: 'hlsf 14/Jul/2024, 8:59:55 am (UTC)'!
 visitAgenda: agenda
@@ -2444,14 +2445,14 @@ visitUserData: userData
 editorsFor: aCollection ofType: classModel 
 	^ self editorsFor: aCollection ofType: classModel in: nil! !
 
-!DyEditorVisitor methodsFor: 'ui' stamp: 'hlsf 17/Dec/2026, 8:54:55 pm (UTC)'!
+!DyEditorVisitor methodsFor: 'ui' stamp: 'hlsf 19/Dec/2026, 9:20:35 am (UTC)'!
 editorsFor: aCollection ofType: classModel in: anOwner
 " A decorated editor to edit a collection of models "
 	| listMorph quickButtons decoratedPanel |
 	listMorph := PluggableListMorph 
 		withModel: (ListModel with: aCollection )		
 		listGetter: #list indexGetter: #listIndex indexSetter: #listIndex:.
-	decoratedPanel := DecoratedPane open: listMorph label: classModel pluralLabel :: padding: Theme current dyboPaddingLarge.
+	decoratedPanel := DecoratedPane open: listMorph label: classModel pluralLabel :: padding: Theme current dyboGapLarge.
 	quickButtons := OrderedCollection new.
 	quickButtons add: (PluggableButtonMorph model: self action: #quickAdd: 
 			actionArgument: (Array with: classModel with: decoratedPanel with: listMorph with: anOwner) ::
@@ -2640,7 +2641,7 @@ quickImport: args
 paneFor: anObject label: aTitle 
 	^self paneFor: anObject label: aTitle browse: true! !
 
-!DyViewerVisitor methodsFor: 'ui' stamp: 'hlsf 17/Dec/2026, 8:54:55 pm (UTC)'!
+!DyViewerVisitor methodsFor: 'ui' stamp: 'hlsf 19/Dec/2026, 9:20:39 am (UTC)'!
 paneFor: anObject label: aTitle browse: canBeBrowsed
 " Present the view of an object in a decorated pane with a title "
 	| viewBuilderMessage attributeView scroller |
@@ -2653,7 +2654,7 @@ paneFor: anObject label: aTitle browse: canBeBrowsed
 		scroller: attributeView.
 	attributeView morphWidth: scroller viewableExtent x.
 	^ DecoratedPane open: scroller label: aTitle ::
-		padding: Theme current dyboPaddingLarge! !
+		padding: Theme current dyboGapLarge! !
 
 !DyViewerVisitor methodsFor: 'ui' stamp: 'hlsf 26/Jul/2026, 2:38:38 pm (UTC)'!
 plugView: aMorph
@@ -3348,10 +3349,16 @@ descriptionTask
 	^ String streamContents: [:str | str 
 		nextPutAll: 'Homework for class {1}' translated]! !
 
-!DyDocFile methodsFor: 'accessing doc' stamp: 'hlsf 26/Sep/2026, 5:26:59 pm (UTC)'!
+!DyDocFile methodsFor: 'accessing doc' stamp: 'hlsf 19/Dec/2026, 10:10:52 am (UTC)'!
 document
-	^ document ifNil: [
-		document :=  ReferenceStream restoreFromCompressedFile: self path // 'doc.obj'.
+	^ document ifNil: [ | file | 
+		file := self path // 'doc.obj'.
+		file exists ifFalse: [
+			(self pathFormer // 'doc.obj') exists
+				ifTrue: [self pathFormer rename: self dirName.
+					file := self path // 'doc.obj']
+				ifFalse: [self error: 'Can''t locate document'] ].
+		document :=  ReferenceStream restoreFromCompressedFile: file.
 		document docFile: self.
 		document]! !
 
@@ -3532,6 +3539,22 @@ isTask
 !DyDocFile methodsFor: 'temporary' stamp: 'hlsf 26/Sep/2026, 10:48:07 am (UTC)'!
 model
 	^ document model! !
+
+!DyDocFile methodsFor: 'TO CLEAN UP' stamp: 'hlsf 19/Dec/2026, 9:42:53 am (UTC)'!
+dirNameFormer
+" The name of the directory where the Document is saved. 
+  On the disk, this directory is located in the tasks or topic directory "
+	^ String streamContents: [:s | creationTime filenameToSecondPrintOn: s].! !
+
+!DyDocFile methodsFor: 'TO CLEAN UP' stamp: 'hlsf 19/Dec/2026, 9:46:01 am (UTC)'!
+pathFormer
+"Location on of the object data and associated document "
+	^ DyboSystem myDataPath / self relPathFormer ! !
+
+!DyDocFile methodsFor: 'TO CLEAN UP' stamp: 'hlsf 19/Dec/2026, 9:46:14 am (UTC)'!
+relPathFormer
+"	Path to the object, relatively to the user data folder "
+	^ self owner relPath, '/', self dirNameFormer! !
 
 !DyDocFile class methodsFor: 'instance creation' stamp: 'hlsf 25/Oct/2026, 9:57:56 am (UTC)'!
 load: docFileEntry
@@ -4394,7 +4417,7 @@ previewFor: aDocFile
 	morph when: #doubleClick send: #renameDocument: to: presenter.
 	^ morph ! !
 
-!DyBinderView methodsFor: 'GUI building' stamp: 'hlsf 17/Dec/2026, 8:54:55 pm (UTC)'!
+!DyBinderView methodsFor: 'GUI building' stamp: 'hlsf 19/Dec/2026, 9:20:48 am (UTC)'!
 previewsPanel
 " A view to present previews of the selected documents from the documentSelectorPanel "
 	| quickButtons |
@@ -4417,7 +4440,7 @@ previewsPanel
 		open: previewPanel 
 		label:  'My courses' translated
 		quickButtons: quickButtons ::
-		padding: Theme current dyboPaddingLarge! !
+		padding: Theme current dyboGapLarge! !
 
 !DyBinderView methodsFor: 'GUI building' stamp: 'hlsf 26/May/2024, 1:45:44 pm (UTC)'!
 topicListMorph
@@ -4594,7 +4617,7 @@ documentSelectorPanel
 		addMorphUseAll: DyControlsManager spacer;
 		addMorph: self sortListMorph layoutSpec: LayoutSpec keepMorphExtent ! !
 
-!DyStartView methodsFor: 'GUI building' stamp: 'hlsf 17/Dec/2026, 8:51:42 pm (UTC)'!
+!DyStartView methodsFor: 'GUI building' stamp: 'hlsf 19/Dec/2026, 9:21:43 am (UTC)'!
 previewFor: aDocFile
 	| buttons morph decorated classGroup indicativeColor |
 	indicativeColor := aDocFile isCourse ifTrue: [Color blue darker] ifFalse: [Color red darker].
@@ -4620,18 +4643,18 @@ previewFor: aDocFile
 			nextPutAll: ('Modification time: ' translated, (aDocFile modificationTimeString italic pointSize: FontFamily defaultPointSize - 2) ) ]).
 	decorated := (DecoratedPane open: morph label: classGroup printString) 
 		layoutSpec: (LayoutSpec keepMorphExtent offAxisEdgeWeight: 0);
-		padding: Theme current dyboPreviewPanePadding.
+		padding: (Theme current dyboConvertToDevicePixels: 20@10).
 	morph borderColor: indicativeColor.
 	^ decorated ! !
 
-!DyStartView methodsFor: 'GUI building' stamp: 'hlsf 17/Dec/2026, 8:54:55 pm (UTC)'!
+!DyStartView methodsFor: 'GUI building' stamp: 'hlsf 19/Dec/2026, 9:20:51 am (UTC)'!
 previewsPanel
 " A view to present previews of the selected documents from the documentSelectorPanel "
 	previewPanel := FlowLayoutMorph new :: name: 'Preview panel'.
 	^ DecoratedPane 
 		open: previewPanel 
 		label:  'My documents' translated ::
-		padding: Theme current dyboPaddingLarge! !
+		padding: Theme current dyboGapLarge! !
 
 !DyStartView methodsFor: 'GUI building' stamp: 'hlsf 15/Apr/2026, 10:31:46 am (UTC)'!
 quantityListMorph
@@ -4939,9 +4962,9 @@ isCancellingPossible
 isReadyToApply
 	^ model mold isValid and: [model classCourses first mold isValid]! !
 
-!DyWizardNewUser methodsFor: 'open/close' stamp: 'CAP 16/Dec/2026, 7:03:37 pm (UTC)'!
+!DyWizardNewUser methodsFor: 'open/close' stamp: 'hlsf 19/Dec/2026, 9:14:58 am (UTC)'!
 minimumExtent
-	^ Theme current dyboWizardMinimumExtent x @ (Theme current dyboWizardMinimumExtent y max: super minimumExtent y)! !
+	^ (Theme current dyboExtentToDisplay: 0@0) extent! !
 
 !DyWizardNewUser methodsFor: 'actions' stamp: 'hlsf 26/Jul/2026, 2:38:38 pm (UTC)'!
 apply

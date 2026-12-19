@@ -1,6 +1,6 @@
-'From Cuis7.11 [latest update: #8442] on 17 December 2026 at 10:02:18 pm'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 11:18:41 am'!
 'Description '!
-!provides: 'DyboTools-Geometry' '1.84.3'!
+!provides: 'DyboTools-Geometry' '1.84.4'!
 SystemOrganization addCategory: #'DyboTools-Geometry'!
 
 
@@ -1647,21 +1647,22 @@ initialize
 	self	addMorph: ruler position: 18@80.
 	self insertButtons! !
 
-!CalibratorMorph methodsFor: 'initialization' stamp: 'hlsf 17/Dec/2026, 8:53:29 pm (UTC)'!
+!CalibratorMorph methodsFor: 'initialization' stamp: 'hlsf 19/Dec/2026, 9:18:10 am (UTC)'!
 insertButtons
-	| btn buttonExtent |
+	| btn buttonExtent btnPosition |
 	buttonExtent := Theme current listAddIcon extent * 1.5. 
+	btnPosition := Theme current dyboConvertToDevicePixels: 290@150.
 	btn := ButtonMorph model: self action: #increasePPCM ::
 		actWhen: #buttonStillDown;
 		icon: Theme current listAddIcon ;
 		morphExtent: buttonExtent.
-	self addMorph: btn position: Theme current dyboCalibratorIncreaseButtonPosition.
-	
+	self addMorph: btn position: btnPosition .
+
 	btn := ButtonMorph model: self action: #decreasePPCM ::
 		actWhen: #buttonStillDown;
 		icon: Theme current listRemoveIcon ;
 		morphExtent: buttonExtent.
-	self addMorph: btn position: Theme current dyboCalibratorIncreaseButtonPosition + ((Theme current dyboGapTiny + buttonExtent x) @ 0)
+	self addMorph: btn position: btnPosition + ((Theme current dyboGapTiny + buttonExtent x) @ 0).
 ! !
 
 !CalibratorMorph methodsFor: 'drawing' stamp: 'hlsf 28/Apr/2026, 9:11:20 am (UTC)'!
@@ -1691,6 +1692,6 @@ increasePPCM
 clipsSubmorphs
 	^ true! !
 
-!CalibratorMorph methodsFor: 'geometry' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
+!CalibratorMorph methodsFor: 'geometry' stamp: 'hlsf 19/Dec/2026, 9:18:45 am (UTC)'!
 minimumExtent
-	^ Theme current dyboCalibratorMinimumExtent! !
+	^ Theme current dyboConvertToDevicePixels: 700@180! !

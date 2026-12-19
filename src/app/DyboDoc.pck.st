@@ -1,6 +1,6 @@
-'From Cuis7.11 [latest update: #8442] on 18 December 2026 at 10:25:55 pm'!
+'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 11:18:27 am'!
 'Description '!
-!provides: 'DyboDoc' '1.324.5'!
+!provides: 'DyboDoc' '1.324.6'!
 !requires: 'DKM-Geo-Map' '1.0.6' '1.*.*'!
 !requires: 'SimplifiedDebugger' '1.0.0' '1.*.*'!
 !requires: 'DyboTools-Geometry' '1.26.0' '1.*.*'!
@@ -3969,11 +3969,11 @@ handlesMouseDown: event
 handlesMouseOver: event
 	^ presenter isTool: #pointer! !
 
-!AnnotatorMorph methodsFor: 'events' stamp: 'hlsf 17/Dec/2026, 8:54:55 pm (UTC)'!
+!AnnotatorMorph methodsFor: 'events' stamp: 'hlsf 19/Dec/2026, 9:20:44 am (UTC)'!
 mouseEnter: evt
 	| myInnerFrame |
 	self isFrozen ifFalse: [annotatedMorph triggerEvent: #enterAnnotator].
-	myInnerFrame := (self externalizeBoundsToWorld: self localBounds) insetBy: Theme current dyboPaddingLarge.
+	myInnerFrame := (self externalizeBoundsToWorld: self localBounds) insetBy: Theme current dyboGapLarge.
 	(myInnerFrame containsPoint: evt eventPosition) ifTrue: [^ self].
 	self removeAlarm: #removeHalo.
 	self show.
@@ -4612,12 +4612,13 @@ presenter: aPresenter
 	presenter := aPresenter .
 	presenter view: self! !
 
-!DocumentView methodsFor: 'accessing' stamp: 'CAP 16/Dec/2026, 7:03:37 pm (UTC)'!
+!DocumentView methodsFor: 'accessing' stamp: 'hlsf 19/Dec/2026, 9:23:06 am (UTC)'!
 preview
 " Shrinkg a bit then cut a piece from the origin with a given extent "
 	| shrinkFactorX shrinkFactorY form |
 	('compute preview: ', presenter printString) print.
-	form := (container imageForm: 32) copy: (0@0 corner: container morphWidth @ (container morphHeight - Theme current dyboPreviewBottomCrop)).
+	form := (container imageForm: 32) 
+		copy: (0@0 corner: container morphWidth @ (container morphHeight - (Theme current dyboConvertToDevicePixels: 40) )).
 	shrinkFactorX := DocumentView previewExtent x / form width.
 	shrinkFactorY := DocumentView previewExtent y / form height.
 	form := form magnifyBy: (shrinkFactorX max: shrinkFactorY).
@@ -5662,9 +5663,9 @@ expand
 	super expand.
 	self fullScreen! !
 
-!DKMScriptEditor methodsFor: 'geometry' stamp: 'CAP 16/Dec/2026, 7:03:36 pm (UTC)'!
+!DKMScriptEditor methodsFor: 'geometry' stamp: 'hlsf 19/Dec/2026, 8:42:08 am (UTC)'!
 minimumExtent
-	^ Theme current dyboScriptEditorMinimumExtent! !
+	^ Theme current dyboExtentStandard ! !
 
 !DKMScriptEditor methodsFor: 'testing' stamp: 'hlsf 18/May/2023, 3:07:27 pm (UTC)'!
 shouldAutoHighlight
@@ -5779,10 +5780,10 @@ regression: y
 variance
 	^ self squared sum / self size - self mean squared! !
 
-!DateAndTime methodsFor: '*DyboDoc' stamp: 'hlsf 15/Dec/2026, 10:17:23 pm (UTC)'!
+!DateAndTime methodsFor: '*DyboDoc' stamp: 'hlsf 19/Dec/2026, 9:40:51 am (UTC)'!
 filenamePrintOn: aStream
 	"
-	As filename that can be sorted, with an accuraccy  of 1 second
+	As filename that can be sorted, with an accuraccy of 100000 nanosecond
 	String streamContents: [ :strm | DateAndTime now filenamePrintOn: strm ] .
 	"
 	
@@ -5804,7 +5805,33 @@ filenamePrintOn: aStream
 		nextPut: $m;
 		nextPutAll: (self second printString padded: #left to: 2 with: $0);
 		nextPut: $s;
-		nextPutAll: (self nanoSecond printString first: 4)! !
+		nextPutAll: ((self nanoSecond printString padded: #left to: 4 with: $0) first: 4)! !
+
+!DateAndTime methodsFor: '*DyboDoc' stamp: 'hlsf 19/Dec/2026, 9:41:51 am (UTC)'!
+filenameToSecondPrintOn: aStream
+	"
+	As filename that can be sorted, with an accuraccy  of 1 second
+	String streamContents: [ :strm | DateAndTime now filenameToSecondPrintOn: strm ] .
+	"
+	
+	| year month day |
+	self dayMonthYearDo: [ :d :m :y | year := y. month := m. day := d ].
+	year negative
+		ifTrue: [ aStream nextPut: $- ].
+	
+	aStream
+		nextPutAll: (year abs printString padded: #left to: 4 with: $0);
+		nextPut: $-;
+		nextPutAll: (month printString padded: #left to: 2 with: $0);
+		nextPut: $-;
+		nextPutAll: (day printString padded: #left to: 2 with: $0);
+		nextPut: $-;
+		nextPutAll: (self hour printString padded: #left to: 2 with: $0);
+		nextPut: $h;
+		nextPutAll: (self minute printString padded: #left to: 2 with: $0);
+		nextPut: $m;
+		nextPutAll: (self second printString padded: #left to: 2 with: $0);
+		nextPut: $s! !
 
 !HaloMorph methodsFor: '*DyboDoc' stamp: 'hlsf 27/May/2026, 8:34:30 pm (UTC)'!
 addEditAnnotatedHandle: aHaloSpec 
