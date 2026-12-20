@@ -1,6 +1,6 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 11:18:41 am'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 11:37:23 am'!
 'Description '!
-!provides: 'DyboTools-Geometry' '1.84.4'!
+!provides: 'DyboTools-Geometry' '1.84.5'!
 SystemOrganization addCategory: #'DyboTools-Geometry'!
 
 
@@ -1647,11 +1647,11 @@ initialize
 	self	addMorph: ruler position: 18@80.
 	self insertButtons! !
 
-!CalibratorMorph methodsFor: 'initialization' stamp: 'hlsf 19/Dec/2026, 9:18:10 am (UTC)'!
+!CalibratorMorph methodsFor: 'initialization' stamp: 'hlsf 20/Dec/2026, 10:36:46 am (UTC)'!
 insertButtons
 	| btn buttonExtent btnPosition |
 	buttonExtent := Theme current listAddIcon extent * 1.5. 
-	btnPosition := Theme current dyboConvertToDevicePixels: 290@150.
+	btnPosition := Theme current dyboDeviceToPixels: 290@150.
 	btn := ButtonMorph model: self action: #increasePPCM ::
 		actWhen: #buttonStillDown;
 		icon: Theme current listAddIcon ;
@@ -1692,6 +1692,6 @@ increasePPCM
 clipsSubmorphs
 	^ true! !
 
-!CalibratorMorph methodsFor: 'geometry' stamp: 'hlsf 19/Dec/2026, 9:18:45 am (UTC)'!
+!CalibratorMorph methodsFor: 'geometry' stamp: 'hlsf 20/Dec/2026, 10:36:46 am (UTC)'!
 minimumExtent
-	^ Theme current dyboConvertToDevicePixels: 700@180! !
+	^ Theme current dyboDeviceToPixels: 700@180! !

@@ -1,6 +1,6 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 11:34:03 am'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 11:37:09 am'!
 'Description '!
-!provides: 'DyboDoc' '1.324.7'!
+!provides: 'DyboDoc' '1.324.8'!
 !requires: 'DKM-Geo-Map' '1.0.6' '1.*.*'!
 !requires: 'SimplifiedDebugger' '1.0.0' '1.*.*'!
 !requires: 'DyboTools-Geometry' '1.26.0' '1.*.*'!
@@ -4606,13 +4606,13 @@ presenter: aPresenter
 	presenter := aPresenter .
 	presenter view: self! !
 
-!DocumentView methodsFor: 'accessing' stamp: 'hlsf 19/Dec/2026, 9:23:06 am (UTC)'!
+!DocumentView methodsFor: 'accessing' stamp: 'hlsf 20/Dec/2026, 10:36:46 am (UTC)'!
 preview
 " Shrinkg a bit then cut a piece from the origin with a given extent "
 	| shrinkFactorX shrinkFactorY form |
 	('compute preview: ', presenter printString) print.
 	form := (container imageForm: 32) 
-		copy: (0@0 corner: container morphWidth @ (container morphHeight - (Theme current dyboConvertToDevicePixels: 40) )).
+		copy: (0@0 corner: container morphWidth @ (container morphHeight - (Theme current dyboDeviceToPixels: 40) )).
 	shrinkFactorX := DocumentView previewExtent x / form width.
 	shrinkFactorY := DocumentView previewExtent y / form height.
 	form := form magnifyBy: (shrinkFactorX max: shrinkFactorY).

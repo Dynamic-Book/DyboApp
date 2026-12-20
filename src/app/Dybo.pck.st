@@ -1,6 +1,6 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 11:33:31 am'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 11:37:00 am'!
 'Description '!
-!provides: 'Dybo' '1.310.9'!
+!provides: 'Dybo' '1.310.10'!
 !requires: 'Gettext' '1.32.0' '1.*.*'!
 !requires: 'OSProcess' '1.36.0' '1.*.*'!
 !requires: 'Goodies' '1.12.0' '1.*.*'!
@@ -1939,7 +1939,7 @@ addChevron: data to: aToolbar
 		setBalloonText: data third ;
 		yourself	! !
 
-!DyControlsManager methodsFor: 'circular toolbar' stamp: 'hlsf 19/Dec/2026, 9:19:29 am (UTC)'!
+!DyControlsManager methodsFor: 'circular toolbar' stamp: 'hlsf 20/Dec/2026, 10:36:46 am (UTC)'!
 documentCircularToolbar
 	| toolsData circularToolbar |
 	toolsData := OrderedCollection 
@@ -1951,7 +1951,7 @@ documentCircularToolbar
 	circularToolbar := CircularToolbarMorph new
 		color: dyboView defaultColor ;
 		selectedColor: dyboView buttonColor;
-		extent: (Theme current dyboConvertToDevicePixels: 180);
+		extent: (Theme current dyboDeviceToPixels: 180);
 		buttonSize: Theme current dyboIconNormal;
 		dropDownHeight: Theme current dyboIconTiny.
 	toolsData do: [:subToolsData | | dropDown |
@@ -4619,7 +4619,7 @@ documentSelectorPanel
 		addMorphUseAll: DyControlsManager spacer;
 		addMorph: self sortListMorph layoutSpec: LayoutSpec keepMorphExtent ! !
 
-!DyStartView methodsFor: 'GUI building' stamp: 'hlsf 19/Dec/2026, 9:21:43 am (UTC)'!
+!DyStartView methodsFor: 'GUI building' stamp: 'hlsf 20/Dec/2026, 10:36:46 am (UTC)'!
 previewFor: aDocFile
 	| buttons morph decorated classGroup indicativeColor |
 	indicativeColor := aDocFile isCourse ifTrue: [Color blue darker] ifFalse: [Color red darker].
@@ -4645,7 +4645,7 @@ previewFor: aDocFile
 			nextPutAll: ('Modification time: ' translated, (aDocFile modificationTimeString italic pointSize: FontFamily defaultPointSize - 2) ) ]).
 	decorated := (DecoratedPane open: morph label: classGroup printString) 
 		layoutSpec: (LayoutSpec keepMorphExtent offAxisEdgeWeight: 0);
-		padding: (Theme current dyboConvertToDevicePixels: 20@10).
+		padding: (Theme current dyboDeviceToPixels: 20@10).
 	morph borderColor: indicativeColor.
 	^ decorated ! !
 
