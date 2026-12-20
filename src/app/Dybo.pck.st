@@ -1,6 +1,6 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 11:18:19 am'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 11:33:31 am'!
 'Description '!
-!provides: 'Dybo' '1.310.8'!
+!provides: 'Dybo' '1.310.9'!
 !requires: 'Gettext' '1.32.0' '1.*.*'!
 !requires: 'OSProcess' '1.36.0' '1.*.*'!
 !requires: 'Goodies' '1.12.0' '1.*.*'!
@@ -916,13 +916,18 @@ goDocument
 	self goDocument:  (DocumentView presenter: Document new :: installView)
 ! !
 
-!Dybo methodsFor: 'actions' stamp: 'hlsf 14/Dec/2024, 12:55:15 pm (UTC)'!
+!Dybo methodsFor: 'actions' stamp: 'hlsf 20/Dec/2026, 10:33:24 am (UTC)'!
 goDocument: aDocumentView
 " Go to an existing document "
 	activeViewType := #document.
 	controlsManager 
 		docView: aDocumentView;
 		plugInDyboView: aDocumentView.
+"	An imported PDF document needs its extents in owner to be adjusted it!! "
+	aDocumentView currentPage extentInOwner x < 100 ifTrue: 
+		[self runningWorld doOneCycleNow.
+		aDocumentView presenter fitPageToScreen.
+		self runningWorld doOneCycleNow.].
 	self changed: #isView:.
 	^ controlsManager docPresenter! !
 
@@ -1010,7 +1015,7 @@ importDocument
 	self activeView updateView.
 	DyboSystem saveUserData! !
 
-!Dybo methodsFor: 'actions binder' stamp: 'hlsf 15/Dec/2026, 9:52:31 pm (UTC)'!
+!Dybo methodsFor: 'actions binder' stamp: 'hlsf 20/Dec/2026, 10:29:23 am (UTC)'!
 importPDF
 	| newDoc answer |
 	currentTopic ifNil: [^ self].
@@ -1021,9 +1026,6 @@ importPDF
 	answer ifNil: [^ self].
 	newDoc := DyDocFile newPDFDocument: answer directory // answer name in: currentTopic.
 	self goDocument: newDoc document view.
-	self runningWorld doOneCycleNow.
-	newDoc document fitPageToWidth.
-	self runningWorld doOneCycleNow.
 	newDoc 
 		unsaved;
 		saveAndUpdate.
@@ -3417,7 +3419,7 @@ title
 title: anObject
 	title := anObject! !
 
-!DyDocFile methodsFor: 'initialization' stamp: 'hlsf 15/Dec/2026, 9:52:25 pm (UTC)'!
+!DyDocFile methodsFor: 'initialization' stamp: 'hlsf 20/Dec/2026, 10:14:56 am (UTC)'!
 importPDF: fileEntry in: topic
 	| numberOfPages |
 	self initCreationTime.
@@ -3434,7 +3436,7 @@ importPDF: fileEntry in: topic
 " Remove the former first page and present the first page "
 	self document view 
 		goFirstPage;
-		deletePage.! !
+		deletePage! !
 
 !DyDocFile methodsFor: 'initialization' stamp: 'hlsf 27/Sep/2026, 9:51:53 am (UTC)'!
 initCreationTime

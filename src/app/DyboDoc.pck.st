@@ -1,6 +1,6 @@
-'From Cuis7.11 [latest update: #8442] on 19 December 2026 at 11:18:27 am'!
+'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 11:34:03 am'!
 'Description '!
-!provides: 'DyboDoc' '1.324.6'!
+!provides: 'DyboDoc' '1.324.7'!
 !requires: 'DKM-Geo-Map' '1.0.6' '1.*.*'!
 !requires: 'SimplifiedDebugger' '1.0.0' '1.*.*'!
 !requires: 'DyboTools-Geometry' '1.26.0' '1.*.*'!
@@ -3431,12 +3431,6 @@ fitWidth
 		morphPosition: 0@ (self morphPosition y);
 		scale: (self pageContainer morphWidth / self morphWidth ) asFloat
 ! !
-
-!PageMorph methodsFor: 'geometry' stamp: 'hlsf 23/Aug/2026, 4:07:40 pm (UTC)'!
-scale: newScale
-	"(pageModel is: #PageModelPdf) ifTrue: [
-		pageModel resampleFrom: self scale to: newScale in: self documentModel path]."
-	super scale: newScale! !
 
 !PageMorph methodsFor: 'geometry' stamp: 'hlsf 27/Sep/2026, 8:43:31 am (UTC)'!
 viewport
