@@ -1,6 +1,6 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 11:37:00 am'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 10:49:45 pm'!
 'Description '!
-!provides: 'Dybo' '1.310.10'!
+!provides: 'Dybo' '1.310.11'!
 !requires: 'Gettext' '1.32.0' '1.*.*'!
 !requires: 'OSProcess' '1.36.0' '1.*.*'!
 !requires: 'Goodies' '1.12.0' '1.*.*'!
@@ -4384,7 +4384,7 @@ documentSelectorPanel
 		addMorphUseAll: DyControlsManager spacer;
 		addMorph: self sortListMorph layoutSpec: LayoutSpec keepMorphExtent ! !
 
-!DyBinderView methodsFor: 'GUI building' stamp: 'hlsf 17/Dec/2026, 8:51:42 pm (UTC)'!
+!DyBinderView methodsFor: 'GUI building' stamp: 'hlsf 21/Dec/2026, 9:03:36 pm (UTC)'!
 previewFor: aDocFile
 	| buttons morph |
 	buttons := OrderedCollection new.
@@ -4410,7 +4410,7 @@ previewFor: aDocFile
 			setBalloonText: 'Delete this document.' translated).
 	morph := PreviewMorph 
 		object:  aDocFile 
-		image:  aDocFile preview
+		image: (aDocFile preview ifNil: [Form extent: DocumentView previewExtent depth: 32])
 		buttons: buttons
 		label: aDocFile title ::
 		color: self defaultColor darker;

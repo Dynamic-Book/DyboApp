@@ -1,6 +1,6 @@
-'From Cuis7.11 [latest update: #8442] on 20 December 2026 at 11:37:09 am'!
+'From Cuis7.11 [latest update: #8442] on 21 December 2026 at 10:49:54 pm'!
 'Description '!
-!provides: 'DyboDoc' '1.324.8'!
+!provides: 'DyboDoc' '1.324.9'!
 !requires: 'DKM-Geo-Map' '1.0.6' '1.*.*'!
 !requires: 'SimplifiedDebugger' '1.0.0' '1.*.*'!
 !requires: 'DyboTools-Geometry' '1.26.0' '1.*.*'!
@@ -1376,7 +1376,7 @@ eraserSize4
 eraserSize8
 	self eraserSize: 8.! !
 
-!Document methodsFor: 'actions ui' stamp: 'hlsf 25/Oct/2026, 10:03:57 am (UTC)'!
+!Document methodsFor: 'actions ui' stamp: 'hlsf 21/Dec/2026, 8:51:51 pm (UTC)'!
 exportPDF
 	| exportedFiles pdfCommand process title |
 	title := self docFile title.
@@ -1394,7 +1394,7 @@ exportPDF
 		page scale: 1.5.
 		JPEGReadWriter2 
 			putForm: (page imageForm: 32)  
-			quality: 50 
+			quality: 70 
 			progressiveJPEG: false 
 			onFileNamed: DyboSystem myExportPath // exportedFiles last.
 		page scale: formerScale] ] ensure: [DyboSystem exporting: false].
@@ -4410,10 +4410,6 @@ preScaledForm: aForm
 smooth: boolean
 	self setProperty: #isSmooth toValue: boolean ! !
 
-!PageModelPdf methodsFor: 'accessing' stamp: 'Dr. Geo User 16/Nov/2026, 9:32:23 pm (UTC)'!
-smoothed: boolean
-	self setProperty: #isSmooth toValue: boolean ! !
-
 !PageModelPdf methodsFor: 'initialization' stamp: 'hlsf 17/Nov/2026, 9:55:57 am (UTC)'!
 initialize
 	super initialize.
@@ -4423,26 +4419,29 @@ initialize
 updateExtent
 	extent := self form extent! !
 
-!PageModelPdf methodsFor: 'drawing' stamp: 'hlsf 17/Nov/2026, 10:05:27 am (UTC)'!
+!PageModelPdf methodsFor: 'drawing' stamp: 'hlsf 21/Dec/2026, 9:47:23 pm (UTC)'!
 drawOn: canvas
-	| localViewport ct scale |
-	viewport := owner viewport.
-	localViewport := (self internalize: viewport origin) corner: (self internalize: viewport corner).
-"	canvas image: self form at: localViewport origin sourceRect: localViewport .
-"	
+	| ct scale formToRender |
 	ct := canvas currentTransformation.
+	formToRender := self preScaledForm.
 	ct doesNotRotate ifTrue: [
 		scale := ct scale.
-		(self preScaledForm isNil or: [ self preScaledForm extent ~= (self form extent * scale) truncated ]) ifTrue: [
-			self preScaledForm: ​(self form magnifyBy: scale).
-			self isStepping ifFalse: [self startStepping].
-			self canvasScale: scale.
-			self smooth: false].
+		DyboSystem isExporting 
+			ifTrue: [" When exporting to PDF, push for the rendering quality "
+				formToRender := form 
+				magnify: form boundingBox 
+				by: scale
+				smoothing: 4]
+			ifFalse: [
+				(self preScaledForm isNil or: [ self preScaledForm extent ~= (self form extent * scale) truncated ]) ifTrue: [
+					self preScaledForm: ​(self form magnifyBy: scale).
+					self isStepping ifFalse: [self startStepping].
+					self canvasScale: scale.
+					self smooth: false.
+					formToRender := self preScaledForm] ].
 		canvas geometryTransformation: (MorphicTranslation withTranslation: ct translation).
-		canvas image: self preScaledForm at: 0@0.
-		canvas geometryTransformation: ct]
-	
-	"canvas image: self form at: 0@0."! !
+		canvas image: formToRender at: 0@0.
+		canvas geometryTransformation: ct]! !
 
 !PageModelPdf methodsFor: 'testing' stamp: 'hlsf 21/Jul/2026, 1:07:26 pm (UTC)'!
 is: aSymbol
